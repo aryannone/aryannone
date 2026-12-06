@@ -3,8 +3,10 @@ import './styles.css';
 import Lenis from 'lenis';
 import { renderPage } from './render.js';
 import { createSwarm } from './swarm.js';
+import { resumeCSS } from './resume.js';
 import { profile, caseStudies } from './content.js';
 
+document.head.appendChild(Object.assign(document.createElement('style'), { textContent: resumeCSS }));
 const app = document.getElementById('app');
 app.innerHTML = renderPage();
 document.title = `${profile.name} · Portfolio`;
@@ -251,21 +253,84 @@ frame();
 // rail buttons jump to their step
 cases.forEach((c) => c.rail.forEach((b, i) => b.addEventListener('click', () => scrollTo(c.steps[i]))));
 
-// ---------- Final / Sketch switch for the whole site ----------
-const setMode = (sk) => {
-  sketch = sk;
-  root.classList.toggle('sketch', sk);
-  $('#m-sketch').setAttribute('aria-pressed', sk);
-  $('#m-final').setAttribute('aria-pressed', !sk);
+// ---------- résumé panel ----------
+const cv = $('[data-cv]');
+const cvPanel = $('.cv-panel', cv);
+let cvReturn = null;
+function openCV() {
   if (building) finishBuild();
-  if (sk) buildable.forEach(showNow);
-  paintHero();
-};
-$('#m-sketch').addEventListener('click', () => setMode(true));
-$('#m-final').addEventListener('click', () => setMode(false));
-$('[data-sketch-me]').addEventListener('click', () => {
-  setMode(true);
-  toast('Sketch mode on. This is how the site started.');
+  cvReturn = document.activeElement;
+  cv.hidden = false;
+  requestAnimationFrame(() => cv.classList.add('open'));
+  lenis?.stop();
+  root.classList.add('cv-open');
+  history.replaceState(null, '', '#resume');
+  $('.cv-x', cv).focus();
+}
+function closeCV() {
+  if (cv.hidden) return;
+  cv.classList.remove('open');
+  root.classList.remove('cv-open');
+  lenis?.start();
+  history.replaceState(null, '', location.pathname + location.search);
+  setTimeout(() => (cv.hidden = true), still ? 0 : 280);
+  cvReturn?.focus?.();
+}
+$$('[data-cv-open]').forEach((b) => b.addEventListener('click', openCV));
+$$('[data-cv-close]', cv).forEach((b) => b.addEventListener('click', closeCV));
+cv.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') return closeCV();
+  if (e.key !== 'Tab') return;
+  const f = $$('a, button', cvPanel);
+  const i = f.indexOf(document.activeElement);
+  e.preventDefault();
+  f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus();
+});
+if (location.hash === '#resume') openCV();
+addEventListener('hashchange', () => location.hash === '#resume' && cv.hidden && openCV());
+
+// ---------- glass dock: appears after one full scroll ----------
+const dock = $('[data-dock]');
+const dockLinks = $$('[data-dock-link]', dock);
+const dockTargets = dockLinks.map((a) => $(`#${a.dataset.dockLink}`));
+let dockShown = null, dockActive = null, lastDockClick = -1;
+dockLinks.forEach((a, i) => a.addEventListener('click', () => (lastDockClick = i)));
+function paintDock() {
+  const show = scrollY > innerHeight * 0.95;
+  if (show !== dockShown) {
+    dockShown = show;
+    dock.classList.toggle('show', show);
+    dock.inert = !show;
+    swarm?.setLift(show ? (innerWidth < 820 ? 84 : 76) : 0);
+  }
+  // the active link is the last section whose top has passed the middle of the screen;
+  // Skills and Education sit side by side, so a tie goes to the one clicked last
+  let act = null, actTop = -Infinity;
+  dockTargets.forEach((t, i) => {
+    if (!t) return;
+    const top = t.getBoundingClientRect().top;
+    if (top > innerHeight * 0.45) return;
+    const tie = Math.abs(top - actTop) < 4;
+    if (!tie && top > actTop) (act = i), (actTop = top);
+    else if (tie && i === lastDockClick) act = i;
+  });
+  if (act !== dockActive) {
+    dockActive = act;
+    dockLinks.forEach((a, i) => (i === act ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+    if (act !== null && dock.scrollWidth > dock.clientWidth) {
+      const a = dockLinks[act];
+      dock.scrollTo({ left: a.offsetLeft - (dock.clientWidth - a.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+    }
+  }
+}
+paintDock();
+addEventListener('scroll', paintDock, { passive: true });
+lenis?.on('scroll', paintDock);
+
+// ---------- easter egg: watch the team build the hero again ----------
+$('[data-rebuild]').addEventListener('click', () => {
+  scrollTo(0);
+  setTimeout(playBuild, 900);
 });
 
 // ---------- Portfolio-Verse: live template colours ----------

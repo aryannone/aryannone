@@ -8,6 +8,8 @@ Live: https://aryannone.vercel.app
 
 Everything the site says is in **`src/content.js`**: profile, case studies, numbers, journal entries, education, toolkit and links. Photos live in `public/img/` and are referenced as `/img/name.jpg`.
 
+The résumé (the **Résumé** button and `public/Aryan-Kumar-Singh-Resume.pdf`) comes from `resume` in the same file and is laid out by `src/resume.js`. The PDF is a generated file, so after editing the résumé text it has to be generated again.
+
 Journal entries with `photo: ''` show a labelled placeholder. Add the photo to `public/img/` and set the path to replace it.
 
 ## Run it locally

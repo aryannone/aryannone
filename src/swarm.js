@@ -33,12 +33,12 @@ export function createSwarm(count = 10) {
   const big = layer.querySelector('.bc');
   const agents = [...layer.querySelectorAll('.sc')].map((el, i) => ({ el, i, x: 0, y: 0, tx: 0, ty: 0, task: null }));
 
-  let merged = false, merging = false, bigAt = null;
+  let merged = false, merging = false, bigAt = null, lift = 0;
   let jobs = [], sweep = null, lastScroll = 0, lastWork = 0, autoMerge = true;
   let raf = 0, last = performance.now();
   const vw = () => innerWidth, vh = () => innerHeight;
   const visible = (r) => r.bottom > 0 && r.top < vh() && r.width > 0;
-  const restSpot = () => ({ x: vw() - (vw() < 820 ? 70 : 120), y: vh() - (vw() < 820 ? 120 : 110) });
+  const restSpot = () => ({ x: vw() - (vw() < 820 ? 70 : 120), y: vh() - (vw() < 820 ? 120 : 110) - lift });
   // the dock: a tidy column in the right margin, away from the text
   const dock = (i) => ({ x: vw() - (vw() < 820 ? 18 : 34), y: vh() * 0.22 + (i * vh() * 0.5) / Math.max(1, count - 1) });
 
@@ -190,6 +190,12 @@ export function createSwarm(count = 10) {
     },
     setSweep(s) { sweep = s; wake(); },
     setAutoMerge(on) { autoMerge = on; },
+    // keep the resting cursor clear of the bottom dock
+    setLift(px) {
+      if (px === lift) return;
+      lift = px;
+      if (merged) api.rest(400);
+    },
     scrolled() {
       lastScroll = performance.now();
       if (merged && !merging && autoMerge) api.split();

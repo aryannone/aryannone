@@ -1,6 +1,7 @@
 // Turns content.js into the page markup.
 // Text that should turn into grey bars in Sketch mode is wrapped in <span class="t">.
 import * as C from './content.js';
+import { resumeHTML } from './resume.js';
 
 export const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -126,11 +127,8 @@ export function renderPage() {
   <header class="bar pad">
     <a class="mark" href="#top" aria-label="${esc(p.name)}, back to top">${esc(p.initials)}</a>
     <span class="file">aryan-portfolio.fig</span>
-    <div class="seg" role="group" aria-label="View mode">
-      <button id="m-final" type="button" aria-pressed="true">Final</button>
-      <button id="m-sketch" type="button" aria-pressed="false">Sketch</button>
-    </div>
-    <nav class="nav" aria-label="Sections"><a href="#work">Work</a><a href="#journal">Journal</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <nav class="nav" aria-label="Sections"><a href="#work">Work</a><a href="#journal">Experience</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <button class="cv-btn" type="button" data-cv-open aria-haspopup="dialog">Résumé</button>
   </header>
 
   <main class="site" id="main" tabindex="-1">
@@ -201,11 +199,11 @@ export function renderPage() {
         </div>
       </div>
       <div class="cols">
-        <div>
+        <div id="education">
           <h3>${t('Education')}</h3>
           <ol class="edu">${C.education.map((e) => `<li><span class="yr">${t(esc(e.years))}</span><b>${t(esc(e.school))}</b><span>${t(esc(e.detail))}</span></li>`).join('')}</ol>
         </div>
-        <div>
+        <div id="skills">
           <h3>${t('Toolkit')}</h3>
           <div class="kit">${C.toolkit.map((g) => `<div><h4>${t(esc(g.group))}</h4><ul>${g.items.map(([a, b]) => `<li><b>${t(esc(a))}</b><span>${t(esc(b))}</span></li>`).join('')}</ul></div>`).join('')}</div>
         </div>
@@ -221,8 +219,29 @@ export function renderPage() {
       </div>
       <p class="closing">${t(esc(C.closing))}</p>
       <footer class="foot"><span>© ${new Date().getFullYear()} ${esc(p.name)}</span><span>Designed &amp; built from sketch to screen.</span><a href="#top">Back to top ↑</a></footer>
-      <p class="egg" data-egg>You scrolled all the way. Most people don’t. <button type="button" data-sketch-me>Flip to sketch mode</button></p>
+      <p class="egg" data-egg>You scrolled all the way. Most people don’t. <button type="button" data-rebuild>Watch the team build it again</button></p>
     </section>
   </main>
+  <nav class="dock" aria-label="Quick navigation" data-dock>
+    <a href="#about" data-dock-link="about">About</a>
+    <a href="#work" data-dock-link="work">Work</a>
+    <a href="#journal" data-dock-link="journal">Experience</a>
+    <a href="#skills" data-dock-link="skills">Skills</a>
+    <a href="#education" data-dock-link="education">Education</a>
+    <a href="#contact" data-dock-link="contact">Contact</a>
+    <button type="button" class="dock-cv" data-cv-open aria-haspopup="dialog">Résumé</button>
+  </nav>
+
+  <div class="cvwrap" data-cv hidden>
+    <div class="cv-back" data-cv-close></div>
+    <div class="cv-panel" role="dialog" aria-modal="true" aria-labelledby="cv-label" data-lenis-prevent>
+      <div class="cv-bar">
+        <b id="cv-label">Résumé</b>
+        <a class="cv-dl" href="${esc(C.resume.pdf)}" download>Download PDF</a>
+        <button type="button" class="cv-x" data-cv-close aria-label="Close résumé">✕</button>
+      </div>
+      <div class="cv-sheet">${resumeHTML()}</div>
+    </div>
+  </div>
   <div class="toast" role="status" aria-live="polite"></div>`;
 }

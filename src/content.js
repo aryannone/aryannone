@@ -108,3 +108,73 @@ export const toolkit = [
 ];
 
 export const closing = 'Thanks for exploring. I’m still learning, building, and figuring things out. This is only one part of the journey.';
+
+// ---------------------------------------------------------------------
+//  RÉSUMÉ - shown in the Résumé panel and used to make the PDF
+//  (public/Aryan-Kumar-Singh-Resume.pdf). Ask to regenerate the PDF
+//  after editing.
+// ---------------------------------------------------------------------
+export const resume = {
+  name: 'Aryan Kumar Singh',
+  title: 'Data Science Student · Aspiring Developer · Product Enthusiast',
+  contact: [
+    ['Email', 'aryan.singh.ds28@gmail.com', 'mailto:aryan.singh.ds28@gmail.com'],
+    ['Portfolio', 'aryannone.vercel.app', 'https://aryannone.vercel.app'],
+    ['LinkedIn', 'linkedin.com/in/aryan-kr-singh-6a7978384', 'https://www.linkedin.com/in/aryan-kr-singh-6a7978384'],
+    ['GitHub', 'github.com/aryannone', 'https://github.com/aryannone'],
+  ],
+  summary:
+    'IIT Madras BS student in Data Science and Applications who learns by building. I explore software development, product building and entrepreneurship through hands-on projects, and I enjoy turning ideas into things people can actually use, working with teams, hosting events and mentoring.',
+  experience: [
+    {
+      role: 'Chief Operating Officer (COO)', org: 'My Library App', when: '2026 – Present',
+      points: [
+        'Coordinate the management, tech, social media and data-extraction teams for a library-management product.',
+        'Take part in product planning and decisions on student data, seat management, payments and attendance.',
+        'Reach library owners through offline outreach and cold calls, gather feedback and turn it into improvement areas for the team.',
+        'Designed the business card used on offline visits.',
+      ],
+    },
+    {
+      role: 'Co-founder', org: 'Mentor Bros · JEE mentorship initiative', when: '2025 · 6 months',
+      points: [
+        'Started the initiative with two other core members; designed the logo, tagline and social media presence.',
+        'Organised free Google Meet sessions almost every Sunday, averaging 35+ viewers, and mentored students one to one.',
+        'Grew the community to 500+ students, with 20+ enrolled in the paid mentorship programme.',
+      ],
+    },
+    {
+      role: 'Core Team Member', org: 'Sportsify', when: '2025–26 & 2026–27',
+      points: ['Plan and coordinate sports-related activities and events for the community.'],
+    },
+  ],
+  projects: [
+    {
+      name: 'Portfolio-Verse', note: 'Live · portfolio-verse-tau.vercel.app',
+      text: 'A free tool that helps students and first-job seekers make a portfolio in minutes: fill in details, pick a template, publish with your own link or download the HTML. Found the problem, shaped the product and UX, and built it with AI-assisted development.',
+    },
+    {
+      name: 'IPL Auction Showdown 1v1', note: 'Concept · pitched',
+      text: 'A head-to-head cricket auction game (₹10 crore budget, 5-player teams) designed as a qualifier to shortlist 36 finalists from 500+ registrations. Shaped the concept, auction rules and UX, and playtested it with friends.',
+    },
+  ],
+  education: [
+    ['Indian Institute of Technology Madras', 'BS in Data Science and Applications · Foundation level', 'Sep 2025 – Sep 2029 (expected)'],
+    ['Little Scholars Academy', 'Class 12 · CBSE', '2024'],
+    ['Netaji Defence Academy', 'Class 10 · CBSE', '2022'],
+  ],
+  leadership: [
+    'Host, IPL Auction Showdown: hosted the live finale for 36 finalists shortlisted from 500+ registrations; handled PR, participant engagement and live auction memes.',
+    'Aayam, Kashiyatra ’26 (IIT BHU): 3rd prize in the stage play.',
+    'Volunteering and event support: Margazhi ’26 (volunteering and coordination), MindMuse, Savan ’26, Traitors, Sports Trivia.',
+    'School: organised and hosted the Class 11 farewell and a boys’ dance performance.',
+  ],
+  skills: [
+    ['Programming', 'Python (comfortable with the basics), JavaScript (practising), HTML and CSS'],
+    ['Building', 'AI-assisted development, rapid prototyping, turning ideas into working concepts'],
+    ['Product & operations', 'Product planning, problem identification, team coordination, task and workflow management, user feedback and outreach'],
+    ['Communication', 'Public speaking and hosting, mentoring, event coordination, community engagement'],
+  ],
+  interests: 'Badminton, cricket, strategy games, music, travel',
+  pdf: '/Aryan-Kumar-Singh-Resume.pdf',
+};
