@@ -31,6 +31,7 @@ const ACCENTS = {
   forest: ['#2f9e44', '#1e6b2e'],
   cyan: ['#06b6d4', '#0e7490'],
   burgundy: ['#c2255c', '#951545'],
+  berry: ['#e0218a', '#951545'], // magenta shapes + burgundy text
 };
 const accentName = new URLSearchParams(location.search).get('accent');
 if (ACCENTS[accentName]) {
