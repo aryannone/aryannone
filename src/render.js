@@ -1,0 +1,222 @@
+// Turns content.js into the page markup.
+// Text that should turn into grey bars in Sketch mode is wrapped in <span class="t">.
+import * as C from './content.js';
+
+export const esc = (s = '') =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const t = (s) => `<span class="t">${s}</span>`; // trusted markup from content.js (allows <b>)
+
+const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+const CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.5 19 2.7-7.8L21 10.5z" fill="#ff4f1f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+
+// ---------- screens inside each case-study frame ----------
+const screens = {
+  'portfolio-verse': [
+    `<div class="scr s-blank">
+       <span class="caret">Your portfolio</span>
+       <span class="q" style="left:7%;top:14%">Which layout?</span>
+       <span class="q" style="right:8%;top:26%">What do I even write?</span>
+       <span class="q" style="left:12%;bottom:18%">How do I put it online?</span>
+       <span class="q" style="right:10%;bottom:9%">Do I need to code?</span>
+     </div>`,
+    `<div class="scr s-tpls">
+       <div class="tpl"><u style="width:60%"></u><u></u><div class="ph"></div><u style="width:80%"></u></div>
+       <div class="tpl pick"><u style="width:45%"></u><div class="ph"></div><u></u><u style="width:70%"></u></div>
+       <div class="tpl"><div class="ph"></div><u style="width:55%"></u><u></u><u style="width:65%"></u></div>
+     </div>`,
+    `<div class="scr s-mini" data-mini>
+       <div class="mini-side"><span class="mini-av">RS</span><b>Riya Sharma</b><small>UX student · Pune</small><small>Designing calm interfaces for busy people.</small></div>
+       <div class="mini-main"><h4>SKILLS</h4><div class="mini-tags"><span>Figma</span><span>Research</span><span>Prototyping</span></div><h4>PROJECTS</h4><div class="mini-cards"><div><i></i>Campus app redesign</div><div><i></i>Café ordering flow</div></div></div>
+       <div class="swatches" role="group" aria-label="Template colour"><small>Theme</small>
+         ${[['#16443a', 'Forest'], ['#1f45d6', 'Blue'], ['#c2410c', 'Rust'], ['#7c2d92', 'Plum']]
+           .map(([c, n], i) => `<button type="button" style="background:${c}" aria-label="${n}" aria-pressed="${!i}" data-c="${c}"></button>`)
+           .join('')}
+       </div>
+     </div>`,
+    `<div class="scr s-shot ph"><img src="/img/pv-home.jpg" alt="Portfolio-Verse home page: Your portfolio, ready in ten minutes" width="1200" height="990" loading="lazy"><span class="live">Live · portfolio-verse-tau.vercel.app</span></div>`,
+  ],
+  'my-library-app': [
+    `<div class="scr s-register">
+       <div class="ledger">
+         <b>Student register</b>
+         ${['Ravi · seat 12 · fees ✓', 'Pooja · seat 7 · fees ?', 'Amit · seat 12 ?? · paid cash', 'Neha · seat 3 · left early', 'Sahil · fees due', '…'].map((l, i) => `<span style="--r:${(i % 2 ? 1 : -1) * 0.6}deg">${l}</span>`).join('')}
+       </div>
+       <span class="q" style="right:7%;top:16%">Who paid this month?</span>
+       <span class="q" style="right:12%;bottom:22%">Is seat 12 free?</span>
+       <span class="q" style="left:8%;bottom:8%">Where's last month's sheet?</span>
+     </div>`,
+    `<div class="scr s-calls">
+       <div class="call"><span class="call-av">LO</span><div><b>Library owner</b><small>Calling… 02:41</small></div><span class="call-dot"></span></div>
+       <div class="notes"><b>What owners care about</b>
+         <label><input type="checkbox" checked tabindex="-1"> Who has paid, who hasn't</label>
+         <label><input type="checkbox" checked tabindex="-1"> Which seats are free right now</label>
+         <label><input type="checkbox" checked tabindex="-1"> Daily attendance without a register</label>
+         <label><input type="checkbox" tabindex="-1"> Next: smart library features</label>
+       </div>
+     </div>`,
+    `<div class="scr s-seats" data-seats>
+       <div class="seat-head"><b>Morning shift</b><span><b data-seat-count>0</b> / 40 seats filled</span></div>
+       <div class="seat-grid">${Array.from({ length: 40 }, (_, i) => `<button type="button" class="seat" data-i="${i + 1}"></button>`).join('')}</div>
+       <div class="seat-legend"><span><i class="lg-free"></i>Free</span><span><i class="lg-taken"></i>Booked</span></div>
+     </div>`,
+    `<div class="scr s-brand">
+       <img class="brand-logo" src="/img/mla-logo.jpg" alt="My Library App logo" width="400" height="400" loading="lazy">
+       <div class="ph brand-card"><img src="/img/mla-card.jpg" alt="My Library App business card designed by Aryan" width="1000" height="798" loading="lazy"></div>
+       <span class="live">In development · mylibraryapp.in</span>
+     </div>`,
+  ],
+  'ipl-auction': [
+    `<div class="scr s-reg">
+       <div class="reg-count"><b data-reg>500+</b><span>registrations</span></div>
+       <div class="reg-arrow" aria-hidden="true">→</div>
+       <div class="reg-count fin"><b>36</b><span>finale seats</span></div>
+       <div class="dots" aria-hidden="true">${Array.from({ length: 120 }, (_, i) => `<i${i % 14 === 0 ? ' class="in"' : ''}></i>`).join('')}</div>
+     </div>`,
+    `<div class="scr s-rules">
+       <div class="rule"><b>1</b><span>Two players, one private room</span></div>
+       <div class="rule"><b>2</b><span>Five players on the block, each with a base price and points</span></div>
+       <div class="rule"><b>3</b><span>A strategy phase before bidding starts</span></div>
+       <div class="rule"><b>4</b><span>₹10 crore each. Best 5-player team wins on points and budget left</span></div>
+     </div>`,
+    `<div class="scr s-auction" data-auction>
+       <div class="au-top"><span>You <b data-au-you>₹10.0 Cr</b></span><span class="au-round" data-au-round>Player 1 / 5</span><span>Rival <b data-au-rival>₹10.0 Cr</b></span></div>
+       <div class="au-card"><small data-au-role>Top-order batter</small><b data-au-pts>88 pts</b><span>Current bid <strong data-au-bid>₹1.0 Cr</strong></span><em data-au-lead>Base price. Your move.</em><span class="sold" data-au-sold hidden>SOLD</span></div>
+       <div class="au-actions"><button type="button" data-au-bidbtn>Bid +₹0.5 Cr</button><button type="button" class="ghost" data-au-pass>Pass</button></div>
+       <p class="au-team" data-au-team>Your team: none yet</p>
+     </div>`,
+    `<div class="scr s-shot ph"><img src="/img/ipl-home.jpg" alt="IPL Auction Showdown 1v1 game home screen" width="900" height="949" loading="lazy"><span class="live amber">Pitched concept · built &amp; playtested</span></div>`,
+  ],
+};
+
+function caseStudy(cs, n) {
+  const sc = screens[cs.id];
+  return `
+  <section class="cs" id="${cs.id}" style="--steps:${cs.steps.length}" aria-label="Case study: ${esc(cs.title)}">
+    <div class="cs-in pad">
+      <div class="cs-text">
+        <p class="cs-head"><b>${t(`Case study ${n}`)}</b><span>${t(`${esc(cs.title)} · ${esc(cs.role)}`)}</span></p>
+        <ol class="rail">${cs.steps.map((s, i) => `<li${i ? '' : ' class="on"'}>${esc(s.tab)}</li>`).join('')}</ol>
+        <div class="steps">
+          ${cs.steps.map((s, i) => `
+            <article class="step${i ? '' : ' on'}">
+              <h3 class="disp">${t(s.h)}</h3>
+              <p>${t(s.p)}</p>
+              ${i === cs.steps.length - 1 && cs.link ? `<a class="go" href="${esc(cs.link.url)}" target="_blank" rel="noopener">${esc(cs.link.label)} ${ARROW}</a>` : ''}
+            </article>`).join('')}
+        </div>
+      </div>
+      <div class="frame">
+        <div class="chrome"><i></i><i></i><i></i><span data-url>${esc(cs.urls[0])}</span></div>
+        <div class="screens">${sc.map((h, i) => (i ? h : h.replace('class="scr ', 'class="scr on '))).join('')}</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+export function renderPage() {
+  const p = C.profile;
+  return `
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar pad">
+    <a class="mark" href="#top" aria-label="${esc(p.name)}, back to top">${esc(p.initials)}</a>
+    <span class="file">aryan-portfolio.fig</span>
+    <div class="seg" role="group" aria-label="View mode">
+      <button id="m-final" type="button" aria-pressed="true">Final</button>
+      <button id="m-sketch" type="button" aria-pressed="false">Sketch</button>
+    </div>
+    <nav class="nav" aria-label="Sections"><a href="#work">Work</a><a href="#journal">Journal</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <main class="site" id="main" tabindex="-1">
+    <section class="hero" id="top" aria-label="Introduction">
+      <div class="stage" data-stage>
+        <div class="layer final" data-final>
+          <div class="hgrid pad">
+            <div class="hcopy">
+              <p class="hi">${t('Hi, I’m')}</p>
+              <h1 class="disp"><span class="note" style="top:-26px;right:0">H1 · my name, loud</span>${t(esc(p.name))}</h1>
+              <p class="line"><span class="note" style="top:-26px;left:0">Tagline · one line, says who I am</span>${t(`${esc(p.tagline[0])}<em>${esc(p.tagline[1])}</em>`)}</p>
+              <div class="facts"><span class="note" style="top:-26px;left:0">Quick facts · scannable in 2 seconds</span>
+                ${p.facts.map((f) => `<span class="chip fill">${t(esc(f))}</span>`).join('')}
+              </div>
+            </div>
+            <div class="pwrap">
+              <span class="note" style="top:-30px;left:0">photo.jpg · 4:5 · something real</span>
+              <div class="photo ph"><img src="${esc(p.photo)}" alt="${esc(p.photoAlt)}" width="800" height="967" fetchpriority="high"></div>
+              <div class="selbox" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Aryan.jpg · Final</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="sweep" aria-hidden="true"><div class="cursor">${CURSOR}<span>Aryan</span></div></div>
+        <p class="status"><span data-st-label>Wireframe</span> <b data-st-val>0%</b></p>
+        <p class="hint" aria-hidden="true">Scroll to render ↓</p>
+      </div>
+    </section>
+
+    <section class="mani pad" aria-label="How I work">
+      <div class="in"><p class="disp" data-mani>${esc(C.manifesto)}</p></div>
+    </section>
+
+    <div id="work">
+      <div class="work-intro pad"><h2 class="disp">${t('Things I’ve built')}</h2><p>${t('Three products, three stories. Each one has something to try.')}</p></div>
+      ${C.caseStudies.map((cs, i) => caseStudy(cs, i + 1)).join('')}
+    </div>
+
+    <section class="numbers pad" aria-label="By the numbers">
+      <div class="ngrid">
+        ${C.numbers.map((x) => `<div class="num"><b data-count="${x.n}" data-suffix="${esc(x.suffix)}" aria-hidden="true">0${esc(x.suffix)}</b><span class="sr-only">${x.n}${esc(x.suffix)}</span><span>${t(esc(x.label))}</span></div>`).join('')}
+      </div>
+    </section>
+
+    <section class="journal" id="journal" aria-label="Builder's journal">
+      <div class="jhead pad">
+        <div><h2 class="disp">${t('Builder’s journal')}</h2><p>${t('Experiences, experiments and events that shaped how I learn and build.')}</p></div>
+        <div class="jbtns"><button type="button" data-j="-1" aria-label="Previous">←</button><button type="button" data-j="1" aria-label="Next">→</button></div>
+      </div>
+      <div class="jstrip pad" data-strip tabindex="0" aria-label="Journal entries, scroll sideways">
+        ${C.journal.map((j, i) => `
+          <figure class="jcard" style="--r:${[-1.5, 1.2, -0.8, 1.6, -1.2, 0.9, -1.4][i % 7]}deg">
+            <div class="jimg ph${j.photo ? '' : ' empty'}" style="${j.bg ? `background:${j.bg}` : ''}">${j.photo ? `<img src="${esc(j.photo)}" alt="${esc(j.alt || '')}" loading="lazy" style="object-fit:${j.fit || 'cover'}">` : `<span>${esc(j.placeholder || j.title)}</span>`}</div>
+            <figcaption><small>${t(esc(j.when))}</small><b>${t(esc(j.title))}</b><span>${t(esc(j.text))}</span></figcaption>
+          </figure>`).join('')}
+      </div>
+    </section>
+
+    <section class="about pad" id="about" aria-label="About">
+      <div class="agrid">
+        <div class="apic">
+          <div class="photo ph"><img src="${esc(C.about.photo)}" alt="${esc(C.about.photoAlt)}" width="700" height="1244" loading="lazy"></div>
+          <div class="selbox" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Off the clock</b></div>
+        </div>
+        <div class="acopy">
+          <h2 class="disp">${t(esc(C.about.title))}</h2>
+          ${C.about.paragraphs.map((x) => `<p>${t(esc(x))}</p>`).join('')}
+          <ul class="tags">${C.about.interests.map((x) => `<li>${t(esc(x))}</li>`).join('')}</ul>
+        </div>
+      </div>
+      <div class="cols">
+        <div>
+          <h3>${t('Education')}</h3>
+          <ol class="edu">${C.education.map((e) => `<li><span class="yr">${t(esc(e.years))}</span><b>${t(esc(e.school))}</b><span>${t(esc(e.detail))}</span></li>`).join('')}</ol>
+        </div>
+        <div>
+          <h3>${t('Toolkit')}</h3>
+          <div class="kit">${C.toolkit.map((g) => `<div><h4>${t(esc(g.group))}</h4><ul>${g.items.map(([a, b]) => `<li><b>${t(esc(a))}</b><span>${t(esc(b))}</span></li>`).join('')}</ul></div>`).join('')}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="contact pad" id="contact" aria-label="Contact">
+      <h2 class="disp">${t('Got an idea?')}<br><span class="acc">${t('Let’s figure it out.')}</span></h2>
+      <div class="crow">
+        <a class="btn" href="mailto:${esc(p.email)}" data-magnet>${esc(p.email)}</a>
+        <button class="btn ghost" type="button" data-copy aria-label="Copy email address">Copy email</button>
+        ${p.socials.map((s) => `<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ${ARROW}</a>`).join('')}
+      </div>
+      <p class="closing">${t(esc(C.closing))}</p>
+      <footer class="foot"><span>© ${new Date().getFullYear()} ${esc(p.name)}</span><span>Designed &amp; built from sketch to screen.</span><a href="#top">Back to top ↑</a></footer>
+      <p class="egg" data-egg>You scrolled all the way. Most people don’t. <button type="button" data-sketch-me>Flip to sketch mode</button></p>
+    </section>
+  </main>
+  <div class="toast" role="status" aria-live="polite"></div>`;
+}
