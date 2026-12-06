@@ -59,16 +59,18 @@ const paintHero = () => {
 
 // The intro, about 5 seconds: the team draws every wireframe piece, rides the
 // render line across, then merges into one cursor and hands over to scrolling.
-// pieces in order: greeting, name, tagline, facts, photo
+// pieces in order: status, greeting, name, tagline, proof, button, photo
 const HERO = {
   plan: [
-    { start: 300, dur: 500, kind: 'text' },
-    { start: 750, dur: 1100, kind: 'text', helper: true },
-    { start: 1700, dur: 800, kind: 'text' },
-    { start: 2400, dur: 260, kind: 'click' },
-    { start: 1100, dur: 1000, kind: 'box', helper: true },
+    { start: 250, dur: 260, kind: 'click' },
+    { start: 550, dur: 420, kind: 'text' },
+    { start: 900, dur: 1000, kind: 'text', helper: true },
+    { start: 1750, dur: 750, kind: 'text' },
+    { start: 2250, dur: 650, kind: 'text' },
+    { start: 2700, dur: 260, kind: 'click' },
+    { start: 1200, dur: 1000, kind: 'box', helper: true },
   ],
-  sweepAt: 3050,
+  sweepAt: 3200,
   sweepDur: 1400,
 };
 let timers = [], raf = 0, building = false, run = 0;

@@ -64,9 +64,15 @@ html.intro { overflow: hidden; }
 .final { z-index: 1; clip-path: inset(0 calc(100% - var(--p, 0) * 100%) 0 0); }
 .hgrid { height: 100%; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .8fr); gap: clamp(24px, 4vw, 64px); align-items: center; padding-top: 96px; padding-bottom: 56px; max-width: 1440px; margin: 0 auto; }
 .hi { position: relative; margin: 0 0 14px; font-size: clamp(16px, 1.6vw, 20px); font-weight: 500; }
-.hero h1 { position: relative; margin: 0 0 26px; font-size: clamp(54px, 9.2vw, 148px); }
-.line { position: relative; margin: 0 0 30px; max-width: 30ch; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.2; font-weight: 500; }
+.hero h1 { position: relative; margin: 0 0 22px; font-size: clamp(54px, min(8.6vw, 13vh), 140px); }
+.line { position: relative; margin: 0 0 16px; max-width: 30ch; font-size: clamp(20px, 2.2vw, 30px); line-height: 1.2; font-weight: 500; }
 .line em { font-style: normal; color: var(--acc-ink); }
+.open { position: relative; display: inline-flex; align-items: center; gap: 8px; margin: 0 0 18px; padding: 6px 12px 6px 10px; border: 1px solid #d8eedd; background: #f1fbf3; border-radius: 99px; font-size: 13px; font-weight: 600; color: #1d6b34; }
+.open-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 0 rgba(34, 197, 94, .55); animation: ping 2s infinite; }
+@keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); } 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); } }
+.proof { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 26px; font-size: clamp(14px, 1.15vw, 16px); font-weight: 500; color: var(--mute); }
+.proof i { font-style: normal; color: var(--acc); font-weight: 700; }
+.hcta { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
 .facts { position: relative; display: flex; flex-wrap: wrap; gap: 10px; }
 .chip { font-size: 14px; font-weight: 500; padding: 8px 13px; border: 1px solid #dcdcd8; border-radius: 99px; }
 .pwrap { position: relative; justify-self: center; width: min(100%, 420px); }
@@ -347,11 +353,23 @@ html.cv-open { overflow: hidden; }
   .cv-btn { margin-left: auto; }
   .sc svg { width: 12px; height: 12px; } .bc svg { width: 20px; height: 20px; }
   .nav { display: none; }
-  .hgrid { grid-template-columns: 1fr; align-content: center; gap: 14px; padding-top: calc(env(safe-area-inset-top, 0px) + 76px); }
-  .pwrap { width: min(40%, 170px); justify-self: start; order: -1; margin-bottom: 26px; }
+  /* phones: small photo beside the status and greeting, everything else full width, all in one screen */
+  .hgrid { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: 'open photo' 'hi photo' 'name name' 'line line' 'proof proof' 'cta cta';
+    align-content: center; column-gap: 16px; row-gap: 0; padding-top: calc(env(safe-area-inset-top, 0px) + 70px); padding-bottom: 28px; }
+  .hcopy { display: contents; }
+  .open { grid-area: open; align-self: end; justify-self: start; margin-bottom: 10px; }
+  .hi { grid-area: hi; align-self: start; margin-bottom: 0; }
+  .hero h1 { grid-area: name; margin: 18px 0 14px; font-size: clamp(44px, min(14vw, 8.2vh), 62px); }
+  .line { grid-area: line; font-size: clamp(18px, 5vw, 21px); margin-bottom: 12px; }
+  .proof { grid-area: proof; font-size: 13.5px; margin-bottom: 20px; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .proof i { display: none; }
+  .proof .t::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--acc); margin-right: 8px; vertical-align: 2px; }
+  .hcta { grid-area: cta; }
+  .hcta .btn { min-height: 48px; }
+  .pwrap { grid-area: photo; width: clamp(92px, 27vw, 120px); justify-self: end; align-self: start; margin-bottom: 24px; }
+  .pwrap .note { display: none !important; }
   .selbox b { bottom: -28px; left: 0; transform: none; }
   .chip { font-size: 13px; padding: 6px 11px; }
-  .hero h1 { margin-bottom: 16px; } .line { margin-bottom: 18px; }
   .status { display: none; }
   .cs-grid { display: flex; flex-direction: column; gap: 0; }
   .cs-stick { order: -1; position: sticky; top: 0; z-index: 2; background: var(--dark); padding-top: calc(env(safe-area-inset-top, 0px) + 70px); padding-bottom: 12px; box-shadow: 0 18px 18px -12px var(--dark); }
@@ -373,6 +391,7 @@ html.cv-open { overflow: hidden; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .open-dot { animation: none; }
   .scr, .mani .w, .jcard, .btn, .toast, .final .selbox, .dock, .cv-panel, .cv-back { transition: none; }
   .bi:not(.built) { clip-path: none; }
   .swarm { display: none; }

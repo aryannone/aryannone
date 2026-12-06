@@ -9,7 +9,9 @@ export const profile = {
   initials: 'AKS',
   headline: 'Data Science Student · Aspiring Developer · Product Enthusiast',
   tagline: ['I learn things, build things, and ', 'figure things out.'],
-  facts: ['Data Science · IIT Madras', 'COO · My Library App', 'Learning UI/UX'],
+  status: 'Open to internships',
+  // the strongest facts, shown under the tagline
+  proof: ['Data Science at IIT Madras', 'COO at My Library App', '500+ students mentored'],
   photo: '/img/aryan.jpg',
   photoAlt: 'Aryan Kumar Singh in a blue shirt, a city lit up at dusk behind him',
   email: 'aryan.singh.ds28@gmail.com',

@@ -137,12 +137,12 @@ export function renderPage() {
         <div class="layer final" data-final>
           <div class="hgrid pad">
             <div class="hcopy">
+              <p class="open" data-b><span class="open-dot" aria-hidden="true"></span>${t(esc(p.status))}</p>
               <p class="hi" data-b>${t('Hi, I’m')}</p>
               <h1 class="disp" data-b><span class="note" style="top:-26px;right:0">H1 · my name, loud</span>${t(esc(p.name))}</h1>
               <p class="line" data-b><span class="note" style="top:-26px;left:0">Tagline · one line, says who I am</span>${t(`${esc(p.tagline[0])}<em>${esc(p.tagline[1])}</em>`)}</p>
-              <div class="facts" data-b><span class="note" style="top:-26px;left:0">Quick facts · scannable in 2 seconds</span>
-                ${p.facts.map((f) => `<span class="chip fill">${t(esc(f))}</span>`).join('')}
-              </div>
+              <p class="proof" data-b><span class="note" style="top:-26px;left:0">Proof · the strongest facts first</span>${p.proof.map((f) => t(esc(f))).join('<i aria-hidden="true">·</i>')}</p>
+              <div class="hcta" data-b><span class="note" style="top:-26px;left:0">CTA · one clear next step</span><a class="btn" href="#work">See my work <span aria-hidden="true">↓</span></a></div>
             </div>
             <div class="pwrap" data-b>
               <span class="note" style="top:-30px;left:0">photo.jpg · 4:5 · something real</span>
