@@ -2,7 +2,7 @@ import 'lenis/dist/lenis.css';
 import './styles.css';
 import Lenis from 'lenis';
 import { renderPage } from './render.js';
-import { createSwarm, sleep } from './swarm.js';
+import { createSwarm } from './swarm.js';
 import { profile, caseStudies } from './content.js';
 
 const app = document.getElementById('app');
@@ -40,6 +40,7 @@ wire.inert = true;
 $$('img', wire).forEach((i) => i.removeAttribute('fetchpriority'));
 stage.insertBefore(wire, finalLayer);
 const pieces = $$('[data-b]', wire);
+pieces.forEach((el) => el.classList.add('bi'));
 const stLabel = $('[data-st-label]'), stVal = $('[data-st-val]'), replayBtn = $('[data-replay]');
 const swarm = still ? null : createSwarm(10);
 
@@ -53,8 +54,9 @@ const paintHero = () => {
   stVal.textContent = sketch || v >= 1 ? '' : `${Math.round(v * 100)}%`;
 };
 
-// The intro: ten cursors draw the wireframe piece by piece, sweep the render
-// across together, then merge into one cursor and hand over to scrolling.
+// The intro, about 5 seconds: the team draws every wireframe piece, rides the
+// render line across, then merges into one cursor and hands over to scrolling.
+const HERO = { starts: [300, 750, 1200, 1650, 2050], dur: 1050, sweepAt: 3050, sweepDur: 1400 };
 let timers = [], raf = 0, building = false, run = 0;
 function unlock() {
   building = false;
@@ -62,21 +64,18 @@ function unlock() {
   stage.classList.remove('sweeping');
   lenis?.start();
   replayBtn.hidden = false;
+  swarm?.setAutoMerge(true);
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, skip, true));
-  pump();
 }
 function finishBuild() {
   run++;
   timers.forEach(clearTimeout);
   timers = [];
   cancelAnimationFrame(raf);
-  pieces.forEach((el) => el.classList.add('in'));
+  pieces.forEach((el) => ((el.style.clipPath = ''), el.classList.add('built')));
   p = 1;
   paintHero();
-  if (swarm) {
-    swarm.showSmall(false);
-    swarm.rest(0);
-  }
+  swarm?.finishAll();
   unlock();
 }
 function skip(e) {
@@ -90,53 +89,30 @@ function playBuild() {
   root.classList.add('intro');
   lenis?.stop();
   replayBtn.hidden = true;
-  pieces.forEach((el) => el.classList.remove('in'));
+  pieces.forEach((el) => el.classList.remove('built'));
   p = 0;
   paintHero();
   const box = stage.getBoundingClientRect();
-  const n = swarm.count;
-  // start as a loose cluster in the middle of the screen
-  swarm.hideBig();
-  for (let i = 0; i < n; i++) swarm.move(i, box.width * 0.5 + (i % 5) * 14 - 28, box.height * 0.5 + Math.floor(i / 5) * 16, 0);
-  swarm.showSmall(true);
-  // two cursors per piece: one goes to its left edge, one to its middle
-  pieces.forEach((el, k) => {
-    timers.push(setTimeout(() => {
-      const r = el.getBoundingClientRect();
-      const pair = [k * 2 % n, (k * 2 + 1) % n];
-      swarm.move(pair[0], r.left + Math.min(16, r.width * 0.1), r.top + Math.min(r.height * 0.5, 50), 360);
-      swarm.move(pair[1], r.left + Math.min(r.width * 0.55, 240), r.top + Math.min(r.height * 0.7, 90), 420);
-      timers.push(setTimeout(() => {
-        el.classList.add('in');
-        swarm.flash(el.getBoundingClientRect());
-      }, 300));
-    }, 200 + k * 230));
-  });
-  // then all ten ride the render line from left to right
-  const sweepAt = 200 + pieces.length * 230 + 300, dur = 1350;
+  swarm.setAutoMerge(false);
+  swarm.focusOn(stage);
+  swarm.split({ x: box.left + box.width * 0.5, y: box.top + box.height * 0.55 });
+  pieces.forEach((el, k) => swarm.build(el, { start: HERO.starts[k] ?? 2000, dur: HERO.dur, helper: true }));
   timers.push(setTimeout(() => {
     const t0 = performance.now();
     stage.classList.add('sweeping');
+    swarm.setSweep({ x: () => box.left + p * box.width, top: box.top, height: box.height });
     const step = (now) => {
       if (id !== run) return;
-      const k = clamp((now - t0) / dur);
+      const k = clamp((now - t0) / HERO.sweepDur);
       p = ease(k);
       paintHero();
-      const x = box.left + p * box.width;
-      for (let i = 0; i < n; i++) swarm.move(i, x - (i % 3) * 9, box.top + box.height * (0.12 + (0.76 * i) / (n - 1)), 0);
-      if (k < 1) raf = requestAnimationFrame(step);
-      else {
-        // merge on the photo's corner, then hand over
-        const ph = $('.pwrap', finalLayer).getBoundingClientRect();
-        swarm.merge(ph.left + ph.width * 0.15, ph.bottom - 10).then(() => {
-          if (id !== run) return;
-          unlock();
-          timers.push(setTimeout(() => swarm.rest(), 900));
-        });
-      }
+      if (k < 1) return (raf = requestAnimationFrame(step));
+      swarm.setSweep(null);
+      const ph = $('.pwrap', finalLayer).getBoundingClientRect();
+      swarm.merge({ x: ph.left + ph.width * 0.12, y: ph.bottom - 12 }).then(() => id === run && unlock());
     };
     raf = requestAnimationFrame(step);
-  }, sweepAt));
+  }, HERO.sweepAt));
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
 }
 replayBtn.addEventListener('click', () => {
@@ -144,8 +120,7 @@ replayBtn.addEventListener('click', () => {
   setTimeout(playBuild, 350);
 });
 
-// ---------- every later section gets built by the same team ----------
-// Groups and the pieces inside them, in build order.
+// ---------- every later section gets built live by the same team (max ~3.5 s) ----------
 const groups = [
   ['.work-intro', (g) => [...g.children]],
   ...$$('.cs').map((cs) => [cs, (g) => [...$$('.cs-intro > *', g), $('.rail', g), $('.frame', g)], '.cs-intro']),
@@ -156,66 +131,45 @@ const groups = [
   ['.contact', (g) => [$('h2', g), ...$$('.crow > *', g), $('.closing', g)]],
 ].map(([sel, items, trigger]) => {
   const el = typeof sel === 'string' ? $(sel) : sel;
-  const list = items(el).filter(Boolean);
-  return { el, trigger: trigger ? $(trigger, el) : el, items: list, done: false };
+  return { el, trigger: trigger ? $(trigger, el) : el, items: items(el).filter(Boolean), started: false, done: false };
 });
 groups.forEach((g) => g.items.forEach((it) => it.classList.add('bi')));
 
-const queue = [];
-let busy = false;
-const inView = (r) => r.bottom > 0 && r.top < innerHeight;
+const CAP = 3500;
 function buildNow(g) {
-  g.done = true;
-  g.items.forEach((it) => it.classList.add('built'));
-}
-async function buildWithTeam(g) {
-  const n = swarm.count;
-  const targets = g.items.filter((it) => inView(it.getBoundingClientRect()));
-  g.items.filter((it) => !targets.includes(it)).forEach((it) => it.classList.add('built')); // off-screen pieces just appear
-  if (!targets.length) return buildNow(g);
-  swarm.split();
-  await sleep(220);
-  const gap = Math.max(70, Math.min(170, 1100 / targets.length)); // pace adapts to the section: ~1–2 s in total
-  targets.forEach((it, j) => {
-    setTimeout(() => {
-      const r = it.getBoundingClientRect();
-      swarm.move(j % n, r.left + Math.min(r.width * 0.3, 140), r.top + Math.min(r.height * 0.5, 60), 380);
-      const helper = (j + 5) % n; // a second cursor helps on the same piece
-      swarm.move(helper, r.left + Math.min(r.width * 0.75, 320), r.top + Math.min(r.height * 0.3, 40), 440);
-      setTimeout(() => {
-        it.classList.add('built');
-        swarm.flash(it.getBoundingClientRect());
-      }, 340);
-    }, j * gap);
+  g.started = g.done = true;
+  g.items.forEach((it) => {
+    if (it.classList.contains('built')) return;
+    it.style.clipPath = '';
+    it.classList.add('built');
+    it.dispatchEvent(new Event('built'));
   });
-  await sleep((targets.length - 1) * gap + 520);
-  const last = targets[targets.length - 1].getBoundingClientRect();
-  await swarm.merge(Math.min(innerWidth - 60, last.right - 20), Math.min(innerHeight - 60, last.bottom - 8));
-  g.done = true;
-  setTimeout(() => !busy && swarm.rest(), 700);
 }
-async function pump() {
-  if (busy || building || !queue.length) return;
-  busy = true;
-  while (queue.length) {
-    const g = queue.shift();
-    if (g.done) continue;
-    if (!swarm || sketch || !inView(g.trigger.getBoundingClientRect())) buildNow(g);
-    else await buildWithTeam(g);
-  }
-  busy = false;
+function buildLive(g) {
+  g.started = true;
+  if (!swarm || sketch) return buildNow(g);
+  swarm.focusOn(g.el);
+  const n = g.items.length;
+  const dur = n > 10 ? 700 : n > 5 ? 850 : 1000;
+  const gap = Math.min(380, (CAP - dur - 150) / Math.max(1, n - 1));
+  let left = n;
+  g.items.forEach((it, j) => {
+    const r = it.getBoundingClientRect();
+    swarm.build(it, { start: 150 + j * gap, dur, helper: r.width * r.height > 45000, onDone: () => --left || (g.done = true) });
+  });
 }
 const buildIO = new IntersectionObserver((entries) => entries.forEach((en) => {
-  if (!en.isIntersecting) return;
   const g = groups.find((x) => x.trigger === en.target);
-  if (g && !g.done && !queue.includes(g)) {
-    queue.push(g);
-    pump();
-  }
-}), { threshold: 0.3, rootMargin: '0px 0px -8% 0px' });
+  if (en.isIntersecting && g && !g.started && !building) buildLive(g);
+}), { threshold: 0.25 });
 groups.forEach((g) => buildIO.observe(g.trigger));
-// safety net: nothing stays hidden for long, even if the team is busy
-setInterval(() => groups.forEach((g) => !g.done && g.trigger.getBoundingClientRect().bottom < 0 && buildNow(g)), 1200);
+// groups that came into view during the hero intro, or were scrolled past, are handled here
+setInterval(() => groups.forEach((g) => {
+  if (g.started) return;
+  const r = g.trigger.getBoundingClientRect();
+  if (r.bottom < 0) buildNow(g);
+  else if (!building && r.top < innerHeight * 0.8 && r.bottom > 0) buildLive(g);
+}), 400);
 if (still) groups.forEach(buildNow);
 
 playBuild();
@@ -287,8 +241,9 @@ let ticking = false;
 const request = () => {
   if (!ticking) (ticking = true), requestAnimationFrame(() => ((ticking = false), frame()));
 };
-if (lenis) lenis.on('scroll', request);
-addEventListener('scroll', request, { passive: true });
+const onScroll = () => (request(), swarm?.scrolled());
+if (lenis) lenis.on('scroll', onScroll);
+addEventListener('scroll', onScroll, { passive: true });
 addEventListener('resize', request);
 frame();
 
@@ -454,21 +409,23 @@ paintSeats();
 }
 
 // ---------- numbers count up when they come into view ----------
-const counters = $$('[data-count]');
-const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-  if (!en.isIntersecting) return;
-  io.unobserve(en.target);
-  const el = en.target, to = +el.dataset.count, suf = el.dataset.suffix;
-  if (still) return (el.textContent = to + suf);
-  const t0 = performance.now();
-  const tick = (now) => {
-    const k = clamp((now - t0) / 1200);
-    el.textContent = Math.round(to * (1 - (1 - k) ** 3)) + suf;
-    if (k < 1) requestAnimationFrame(tick);
+// count up at the moment each number gets drawn
+$$('[data-count]').forEach((el) => {
+  const to = +el.dataset.count, suf = el.dataset.suffix;
+  const run = () => {
+    if (still) return (el.textContent = to + suf);
+    const t0 = performance.now();
+    const tick = (now) => {
+      const k = clamp((now - t0) / 1100);
+      el.textContent = Math.round(to * (1 - (1 - k) ** 3)) + suf;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tick);
-}), { threshold: 0.6 });
-counters.forEach((c) => io.observe(c));
+  const host = el.closest('.bi');
+  if (!host || host.classList.contains('built')) run();
+  else host.addEventListener('built', run, { once: true });
+});
 
 // ---------- contact: copy email + magnetic button ----------
 $('[data-copy]').addEventListener('click', async () => {
