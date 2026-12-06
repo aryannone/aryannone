@@ -342,12 +342,6 @@ paintDock();
 addEventListener('scroll', paintDock, { passive: true });
 lenis?.on('scroll', paintDock);
 
-// ---------- easter egg: watch the team build the hero again ----------
-$('[data-rebuild]').addEventListener('click', () => {
-  scrollTo(0);
-  setTimeout(playBuild, 900);
-});
-
 // ---------- Portfolio-Verse: live template colours ----------
 const mini = $('[data-mini]');
 $$('.swatches button', mini).forEach((b) =>

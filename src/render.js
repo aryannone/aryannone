@@ -218,8 +218,6 @@ export function renderPage() {
         ${p.socials.map((s) => `<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ${ARROW}</a>`).join('')}
       </div>
       <p class="closing">${t(esc(C.closing))}</p>
-      <footer class="foot"><span>© ${new Date().getFullYear()} ${esc(p.name)}</span><span>Designed &amp; built from sketch to screen.</span><a href="#top">Back to top ↑</a></footer>
-      <p class="egg" data-egg>You scrolled all the way. Most people don’t. <button type="button" data-rebuild>Watch the team build it again</button></p>
     </section>
   </main>
   <nav class="dock" aria-label="Quick navigation" data-dock>
