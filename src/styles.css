@@ -233,6 +233,12 @@ html.intro { overflow: hidden; }
 @keyframes pop { from { transform: scale(.4); } }
 .selgrow { position: absolute; border: 1.5px solid var(--sel); background: rgba(31, 107, 255, .05); border-radius: 2px; pointer-events: none; transition: opacity .5s; }
 .selgrow.fade { opacity: 0; }
+.sc svg { transition: transform .12s; transform-origin: 3px 2px; }
+.sc.press svg { transform: scale(.78); }
+.ripple { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; border: 2px solid var(--sel); animation: ripple .55s ease-out forwards; }
+@keyframes ripple { from { transform: scale(.2); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
+.popin { animation: popin .38s cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes popin { from { transform: scale(.86); opacity: 0; } }
 .bi:not(.built) { clip-path: inset(0 100% 100% 0); }
 .jcard.bi.built { transform: rotate(var(--r)); }
 .jcard.bi.built:hover { transform: rotate(0) translateY(-6px); }

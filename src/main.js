@@ -42,7 +42,7 @@ stage.insertBefore(wire, finalLayer);
 const pieces = $$('[data-b]', wire);
 pieces.forEach((el) => el.classList.add('bi'));
 const stLabel = $('[data-st-label]'), stVal = $('[data-st-val]'), replayBtn = $('[data-replay]');
-const swarm = still ? null : createSwarm(10);
+const swarm = still ? null : createSwarm(innerWidth < 820 ? 6 : 10);
 
 let sketch = false;
 let p = 0; // render progress of the hero, 0 = wireframe, 1 = final
@@ -56,7 +56,18 @@ const paintHero = () => {
 
 // The intro, about 5 seconds: the team draws every wireframe piece, rides the
 // render line across, then merges into one cursor and hands over to scrolling.
-const HERO = { starts: [300, 750, 1200, 1650, 2050], dur: 1050, sweepAt: 3050, sweepDur: 1400 };
+// pieces in order: greeting, name, tagline, facts, photo
+const HERO = {
+  plan: [
+    { start: 300, dur: 500, kind: 'text' },
+    { start: 750, dur: 1100, kind: 'text', helper: true },
+    { start: 1700, dur: 800, kind: 'text' },
+    { start: 2400, dur: 260, kind: 'click' },
+    { start: 1100, dur: 1000, kind: 'box', helper: true },
+  ],
+  sweepAt: 3050,
+  sweepDur: 1400,
+};
 let timers = [], raf = 0, building = false, run = 0;
 function unlock() {
   building = false;
@@ -94,9 +105,8 @@ function playBuild() {
   paintHero();
   const box = stage.getBoundingClientRect();
   swarm.setAutoMerge(false);
-  swarm.focusOn(stage);
   swarm.split({ x: box.left + box.width * 0.5, y: box.top + box.height * 0.55 });
-  pieces.forEach((el, k) => swarm.build(el, { start: HERO.starts[k] ?? 2000, dur: HERO.dur, helper: true }));
+  pieces.forEach((el, k) => swarm.build(el, HERO.plan[k] || { start: 2000 }));
   timers.push(setTimeout(() => {
     const t0 = performance.now();
     stage.classList.add('sweeping');
@@ -120,57 +130,48 @@ replayBtn.addEventListener('click', () => {
   setTimeout(playBuild, 350);
 });
 
-// ---------- every later section gets built live by the same team (max ~3.5 s) ----------
-const groups = [
-  ['.work-intro', (g) => [...g.children]],
-  ...$$('.cs').map((cs) => [cs, (g) => [...$$('.cs-intro > *', g), $('.rail', g), $('.frame', g)], '.cs-intro']),
-  ['.ngrid', (g) => $$('.num', g)],
-  ['.jhead', (g) => [...$$('h2, p', g), $('.jbtns', g), ...$$('.jcard', $('[data-strip]'))]],
-  ['.agrid', (g) => [$('.apic', g), $('h2', g), ...$$('.acopy p', g), $('.tags', g)]],
-  ['.cols', (g) => [...$$('h3', g), ...$$('.edu li', g), ...$$('.kit > div', g)]],
-  ['.contact', (g) => [$('h2', g), ...$$('.crow > *', g), $('.closing', g)]],
-].map(([sel, items, trigger]) => {
-  const el = typeof sel === 'string' ? $(sel) : sel;
-  return { el, trigger: trigger ? $(trigger, el) : el, items: items(el).filter(Boolean), started: false, done: false };
-});
-groups.forEach((g) => g.items.forEach((it) => it.classList.add('bi')));
+// ---------- every later piece is built the moment it scrolls into view ----------
+const buildable = [
+  ...$('.work-intro').children,
+  ...$$('.cs').flatMap((cs) => [...$$('.cs-intro > *', cs), $('.rail', cs), $('.frame', cs)]),
+  ...$$('.ngrid .num'),
+  ...$$('.jhead h2, .jhead p, .jhead .jbtns'), ...$$('.jcard'),
+  $('.apic'), $('.acopy h2'), ...$$('.acopy p'), $('.acopy .tags'),
+  ...$$('.cols h3, .edu li, .kit > div'),
+  $('.contact h2'), ...$$('.crow > *'), $('.closing'),
+].filter(Boolean);
+buildable.forEach((el) => el.classList.add('bi'));
 
-const CAP = 3500;
-function buildNow(g) {
-  g.started = g.done = true;
-  g.items.forEach((it) => {
-    if (it.classList.contains('built')) return;
-    it.style.clipPath = '';
-    it.classList.add('built');
-    it.dispatchEvent(new Event('built'));
-  });
-}
-function buildLive(g) {
-  g.started = true;
-  if (!swarm || sketch) return buildNow(g);
-  swarm.focusOn(g.el);
-  const n = g.items.length;
-  const dur = n > 10 ? 700 : n > 5 ? 850 : 1000;
-  const gap = Math.min(380, (CAP - dur - 150) / Math.max(1, n - 1));
-  let left = n;
-  g.items.forEach((it, j) => {
-    const r = it.getBoundingClientRect();
-    swarm.build(it, { start: 150 + j * gap, dur, helper: r.width * r.height > 45000, onDone: () => --left || (g.done = true) });
-  });
-}
-const buildIO = new IntersectionObserver((entries) => entries.forEach((en) => {
-  const g = groups.find((x) => x.trigger === en.target);
-  if (en.isIntersecting && g && !g.started && !building) buildLive(g);
-}), { threshold: 0.25 });
-groups.forEach((g) => buildIO.observe(g.trigger));
-// groups that came into view during the hero intro, or were scrolled past, are handled here
-setInterval(() => groups.forEach((g) => {
-  if (g.started) return;
-  const r = g.trigger.getBoundingClientRect();
-  if (r.bottom < 0) buildNow(g);
-  else if (!building && r.top < innerHeight * 0.8 && r.bottom > 0) buildLive(g);
-}), 400);
-if (still) groups.forEach(buildNow);
+const showNow = (el) => {
+  if (el.classList.contains('built')) return;
+  el.style.clipPath = '';
+  el.classList.add('built');
+  el.dispatchEvent(new Event('built'));
+};
+const queueBuild = (els) => {
+  if (!swarm || sketch) return els.forEach(showNow);
+  els.filter((el) => !el.classList.contains('built') && !el.dataset.queued && (el.dataset.queued = '1'))
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left)
+    .forEach((el, i) => swarm.build(el, { start: i * 90, helper: el.getBoundingClientRect().width * el.getBoundingClientRect().height > 90000 }));
+};
+const pieceIO = new IntersectionObserver((entries) => {
+  if (building) return; // the hero intro hands over these when it finishes
+  queueBuild(entries.filter((e) => e.isIntersecting).map((e) => e.target));
+}, { threshold: 0.2, rootMargin: '0px 0px -6% 0px' });
+buildable.forEach((el) => pieceIO.observe(el));
+const onScreenUnbuilt = () => buildable.filter((el) => {
+  const r = el.getBoundingClientRect();
+  return !el.classList.contains('built') && r.top < innerHeight * 0.94 && r.bottom > 0;
+});
+// pieces scrolled past without being built just appear; anything on screen after the intro gets built
+setInterval(() => {
+  buildable.forEach((el) => !el.classList.contains('built') && el.getBoundingClientRect().bottom < 0 && showNow(el));
+  if (!building) {
+    const waiting = onScreenUnbuilt();
+    if (waiting.length) queueBuild(waiting);
+  }
+}, 700);
+if (still) buildable.forEach(showNow);
 
 playBuild();
 
@@ -257,7 +258,7 @@ const setMode = (sk) => {
   $('#m-sketch').setAttribute('aria-pressed', sk);
   $('#m-final').setAttribute('aria-pressed', !sk);
   if (building) finishBuild();
-  if (sk) groups.forEach((g) => !g.done && buildNow(g));
+  if (sk) buildable.forEach(showNow);
   paintHero();
 };
 $('#m-sketch').addEventListener('click', () => setMode(true));
