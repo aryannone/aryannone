@@ -21,6 +21,16 @@ const ACCENTS = {
   coral: ['#ff5470', '#d1224a'],
   teal: ['#14b8b0', '#0a7c77'],
   orange: ['#ff4f1f', '#d63a0f'],
+  magenta: ['#e0218a', '#b3126b'],
+  pink: ['#ff4d9d', '#c8206f'],
+  crimson: ['#e5383b', '#b5191e'],
+  lime: ['#84cc16', '#4d7c0f'],
+  amber: ['#f5a524', '#a15c00'],
+  indigo: ['#5b4bff', '#3a2fc0'],
+  plum: ['#a43cc9', '#7c1fa0'],
+  forest: ['#2f9e44', '#1e6b2e'],
+  cyan: ['#06b6d4', '#0e7490'],
+  burgundy: ['#c2255c', '#951545'],
 };
 const accentName = new URLSearchParams(location.search).get('accent');
 if (ACCENTS[accentName]) {
