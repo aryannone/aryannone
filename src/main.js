@@ -12,6 +12,21 @@ app.innerHTML = renderPage();
 document.title = `${profile.name} · Portfolio`;
 
 const root = document.documentElement;
+
+// Colour previews: ?accent=violet (or emerald, coral, teal, orange) tries another accent colour.
+// Each pair is [bright colour for shapes and cursors, deeper shade for text and buttons].
+const ACCENTS = {
+  emerald: ['#12b886', '#077a57'],
+  violet: ['#7c4dff', '#5b2fd6'],
+  coral: ['#ff5470', '#d1224a'],
+  teal: ['#14b8b0', '#0a7c77'],
+  orange: ['#ff4f1f', '#d63a0f'],
+};
+const accentName = new URLSearchParams(location.search).get('accent');
+if (ACCENTS[accentName]) {
+  root.style.setProperty('--acc', ACCENTS[accentName][0]);
+  root.style.setProperty('--acc-ink', ACCENTS[accentName][1]);
+}
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

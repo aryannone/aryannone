@@ -9,7 +9,8 @@
 // =====================================================================
 const ARROW = (fill) =>
   `<svg viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.7-7.8L21 10.5z" fill="${fill}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-const COLORS = ['#12b886', '#1f6bff', '#0e0e0e', '#12b886', '#1f6bff', '#0e0e0e', '#12b886', '#1f6bff', '#0e0e0e', '#12b886'];
+const ACC = () => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#12b886';
+const COLORS = () => Array.from({ length: 10 }, (_, i) => [ACC(), '#1f6bff', '#0e0e0e'][i % 3]);
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -27,8 +28,8 @@ export function createSwarm(count = 10) {
   layer.className = 'swarm';
   layer.setAttribute('aria-hidden', 'true');
   layer.innerHTML =
-    COLORS.slice(0, count).map((c) => `<div class="sc">${ARROW(c)}</div>`).join('') +
-    `<div class="bc">${ARROW('#12b886')}<span>Aryan</span></div>`;
+    COLORS().slice(0, count).map((c) => `<div class="sc">${ARROW(c)}</div>`).join('') +
+    `<div class="bc">${ARROW(ACC())}<span>Aryan</span></div>`;
   document.body.appendChild(layer);
   const big = layer.querySelector('.bc');
   const agents = [...layer.querySelectorAll('.sc')].map((el, i) => ({ el, i, x: 0, y: 0, tx: 0, ty: 0, task: null }));
