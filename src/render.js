@@ -91,23 +91,30 @@ const screens = {
 function caseStudy(cs, n) {
   const sc = screens[cs.id];
   return `
-  <section class="cs" id="${cs.id}" style="--steps:${cs.steps.length}" aria-label="Case study: ${esc(cs.title)}">
-    <div class="cs-in pad">
-      <div class="cs-text">
-        <p class="cs-head"><b>${t(`Case study ${n}`)}</b><span>${t(`${esc(cs.title)} · ${esc(cs.role)}`)}</span></p>
-        <ol class="rail">${cs.steps.map((s, i) => `<li${i ? '' : ' class="on"'}>${esc(s.tab)}</li>`).join('')}</ol>
-        <div class="steps">
-          ${cs.steps.map((s, i) => `
-            <article class="step${i ? '' : ' on'}">
-              <h3 class="disp">${t(s.h)}</h3>
-              <p>${t(s.p)}</p>
-              ${i === cs.steps.length - 1 && cs.link ? `<a class="go" href="${esc(cs.link.url)}" target="_blank" rel="noopener">${esc(cs.link.label)} ${ARROW}</a>` : ''}
-            </article>`).join('')}
-        </div>
+  <section class="cs" id="${cs.id}" aria-labelledby="${cs.id}-title">
+    <div class="cs-grid pad">
+      <div class="cs-flow">
+        <header class="cs-intro">
+          <p class="cs-num">${t(`Case study ${n}`)}</p>
+          <h3 class="disp" id="${cs.id}-title">${t(esc(cs.title))}</h3>
+          <p class="cs-role">${t(esc(cs.role))}</p>
+        </header>
+        ${cs.steps.map((s, i) => `
+          <article class="step" data-step="${i}">
+            <p class="step-tab">${esc(s.tab)}</p>
+            <h4 class="disp">${t(s.h)}</h4>
+            <p>${t(s.p)}</p>
+            ${i === cs.steps.length - 1 && cs.link ? `<a class="go" href="${esc(cs.link.url)}" target="_blank" rel="noopener">${esc(cs.link.label)} ${ARROW}</a>` : ''}
+          </article>`).join('')}
       </div>
-      <div class="frame">
-        <div class="chrome"><i></i><i></i><i></i><span data-url>${esc(cs.urls[0])}</span></div>
-        <div class="screens">${sc.map((h, i) => (i ? h : h.replace('class="scr ', 'class="scr on '))).join('')}</div>
+      <div class="cs-stick">
+        <div class="cs-stick-in">
+          <div class="rail" role="group" aria-label="${esc(cs.title)} steps">${cs.steps.map((s, i) => `<button type="button" data-goto="${i}"${i ? '' : ' class="on"'}>${esc(s.tab)}</button>`).join('')}</div>
+          <div class="frame">
+            <div class="chrome"><i></i><i></i><i></i><span data-url>${esc(cs.urls[0])}</span></div>
+            <div class="screens">${sc.join('')}</div>
+          </div>
+        </div>
       </div>
     </div>
   </section>`;
@@ -133,23 +140,24 @@ export function renderPage() {
         <div class="layer final" data-final>
           <div class="hgrid pad">
             <div class="hcopy">
-              <p class="hi">${t('Hi, I’m')}</p>
-              <h1 class="disp"><span class="note" style="top:-26px;right:0">H1 · my name, loud</span>${t(esc(p.name))}</h1>
-              <p class="line"><span class="note" style="top:-26px;left:0">Tagline · one line, says who I am</span>${t(`${esc(p.tagline[0])}<em>${esc(p.tagline[1])}</em>`)}</p>
-              <div class="facts"><span class="note" style="top:-26px;left:0">Quick facts · scannable in 2 seconds</span>
+              <p class="hi" data-b>${t('Hi, I’m')}</p>
+              <h1 class="disp" data-b><span class="note" style="top:-26px;right:0">H1 · my name, loud</span>${t(esc(p.name))}</h1>
+              <p class="line" data-b><span class="note" style="top:-26px;left:0">Tagline · one line, says who I am</span>${t(`${esc(p.tagline[0])}<em>${esc(p.tagline[1])}</em>`)}</p>
+              <div class="facts" data-b><span class="note" style="top:-26px;left:0">Quick facts · scannable in 2 seconds</span>
                 ${p.facts.map((f) => `<span class="chip fill">${t(esc(f))}</span>`).join('')}
               </div>
             </div>
-            <div class="pwrap">
+            <div class="pwrap" data-b>
               <span class="note" style="top:-30px;left:0">photo.jpg · 4:5 · something real</span>
               <div class="photo ph"><img src="${esc(p.photo)}" alt="${esc(p.photoAlt)}" width="800" height="967" fetchpriority="high"></div>
               <div class="selbox" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Aryan.jpg · Final</b></div>
             </div>
           </div>
         </div>
-        <div class="sweep" aria-hidden="true"><div class="cursor">${CURSOR}<span>Aryan</span></div></div>
-        <p class="status"><span data-st-label>Wireframe</span> <b data-st-val>0%</b></p>
-        <p class="hint" aria-hidden="true">Scroll to render ↓</p>
+        <div class="sweep" aria-hidden="true"></div>
+        <div class="cursor" aria-hidden="true">${CURSOR}<span>Aryan</span></div>
+        <p class="status"><span data-st-label>Wireframe</span> <b data-st-val></b> <button type="button" class="replay" data-replay hidden>Replay build ↺</button></p>
+        <p class="hint" aria-hidden="true">Scroll <span>↓</span></p>
       </div>
     </section>
 

@@ -1,4 +1,6 @@
+import 'lenis/dist/lenis.css';
 import './styles.css';
+import Lenis from 'lenis';
 import { renderPage } from './render.js';
 import { profile, caseStudies } from './content.js';
 
@@ -11,6 +13,7 @@ const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2); // easeInOutCubic
 const toastEl = $('.toast');
 let toastTimer;
 const toast = (msg) => {
@@ -19,6 +22,10 @@ const toast = (msg) => {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
 };
+
+// ---------- smooth inertia scrolling (mouse and trackpad; phones keep native touch) ----------
+const lenis = still ? null : new Lenis({ autoRaf: true, lerp: 0.09, smoothWheel: true, anchors: { offset: -70 } });
+const scrollTo = (target) => (lenis ? lenis.scrollTo(target, { offset: -70 }) : document.querySelector(target)?.scrollIntoView());
 
 // ---------- hero: a wireframe copy of the same markup sits under the final layer ----------
 const stage = $('[data-stage]');
@@ -31,6 +38,83 @@ wire.setAttribute('aria-hidden', 'true');
 wire.inert = true;
 $$('img', wire).forEach((i) => i.removeAttribute('fetchpriority'));
 stage.insertBefore(wire, finalLayer);
+const pieces = $$('[data-b]', wire);
+const cursor = $('.cursor', stage);
+const stLabel = $('[data-st-label]'), stVal = $('[data-st-val]'), replayBtn = $('[data-replay]');
+
+let sketch = false;
+let p = 0; // render progress of the hero, 0 = wireframe, 1 = final
+const paintHero = () => {
+  const v = sketch ? 0 : p;
+  stage.style.setProperty('--p', v.toFixed(4));
+  stage.classList.toggle('done', v >= 1);
+  stLabel.textContent = sketch ? 'Sketch mode' : v >= 1 ? 'Final' : v > 0 ? 'Rendering' : 'Wireframe';
+  stVal.textContent = sketch || v >= 1 ? '' : `${Math.round(v * 100)}%`;
+};
+const moveCursor = (x, y, smooth) => {
+  cursor.style.transition = smooth ? 'transform .38s cubic-bezier(.3,.8,.3,1)' : 'none';
+  cursor.style.transform = `translate(${x}px, ${y}px)`;
+};
+
+// The intro: draw the wireframe piece by piece, sweep the render across, then hand over to scrolling.
+let timers = [], raf = 0, building = false;
+function finishBuild() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  cancelAnimationFrame(raf);
+  pieces.forEach((el) => el.classList.add('in'));
+  p = 1;
+  paintHero();
+  building = false;
+  root.classList.remove('intro');
+  stage.classList.remove('sweeping');
+  lenis?.start();
+  replayBtn.hidden = false;
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, skip, true));
+}
+function skip(e) {
+  if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
+  if (building) finishBuild();
+}
+function playBuild() {
+  if (still || sketch) return finishBuild();
+  building = true;
+  root.classList.add('intro');
+  lenis?.stop();
+  replayBtn.hidden = true;
+  pieces.forEach((el) => el.classList.remove('in'));
+  p = 0;
+  paintHero();
+  const box = stage.getBoundingClientRect();
+  moveCursor(box.width * 0.5, box.height * 0.55, false);
+  pieces.forEach((el, i) => {
+    timers.push(setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      moveCursor(r.left - box.left + Math.min(r.width * 0.35, 120), r.top - box.top + Math.min(r.height * 0.5, 60), true);
+      timers.push(setTimeout(() => el.classList.add('in'), 160));
+    }, 250 + i * 230));
+  });
+  const sweepAt = 250 + pieces.length * 230 + 250, dur = 1400;
+  timers.push(setTimeout(() => {
+    const t0 = performance.now();
+    stage.classList.add('sweeping');
+    const step = (now) => {
+      const k = clamp((now - t0) / dur);
+      p = ease(k);
+      paintHero();
+      moveCursor(p * box.width + 2, box.height * 0.58, false);
+      if (k < 1) raf = requestAnimationFrame(step);
+      else timers.push(setTimeout(finishBuild, 250));
+    };
+    raf = requestAnimationFrame(step);
+  }, sweepAt));
+  ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, skip, { capture: true, passive: true }));
+}
+replayBtn.addEventListener('click', () => {
+  scrollTo(0);
+  setTimeout(playBuild, 300);
+});
+playBuild();
 
 // ---------- manifesto words ----------
 const mani = $('[data-mani]');
@@ -41,53 +125,77 @@ mani.innerHTML = words
   .map((w, i) => `<span class="w${/^(figure|it|out\.)$/.test(w) && i > words.length - 4 ? ' r' : ''}" style="--i:${i}" aria-hidden="true">${w.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`)
   .join(' ');
 
-// ---------- scroll scenes (read all positions first, then write) ----------
+// ---------- scroll-linked scenes: every pixel of scroll moves something ----------
 const hero = $('.hero');
 const maniSec = $('.mani');
 const cases = $$('.cs').map((el, i) => ({
   el,
   steps: $$('.step', el),
   scrs: $$('.scr', el),
-  rail: $$('.rail li', el),
+  rail: $$('.rail button', el),
   url: $('[data-url]', el),
   urls: caseStudies[i].urls,
-  active: 0,
+  active: -1,
 }));
+const reveals = $$('.work-intro, .numbers .num, .jhead, .agrid, .cols > div, .contact h2, .crow');
+reveals.forEach((el) => el.classList.add('rv'));
 
-let sketch = false;
-const prog = (r) => clamp(-r.top / Math.max(1, r.height - innerHeight));
 function frame() {
+  const vh = innerHeight;
+  // read everything first
   const rh = hero.getBoundingClientRect();
   const rm = maniSec.getBoundingClientRect();
-  const rc = cases.map((c) => c.el.getBoundingClientRect());
+  const caseRects = cases.map((c) => ({ box: c.el.getBoundingClientRect(), steps: c.steps.map((s) => s.getBoundingClientRect()) }));
+  const rr = reveals.map((el) => el.getBoundingClientRect().top);
 
-  let p = still ? 1 : clamp((prog(rh) - 0.08) / 0.72);
-  if (sketch) p = 0;
-  stage.style.setProperty('--p', p.toFixed(4));
-  stage.style.setProperty('--sw', p >= 1 || sketch ? 0 : 1);
-  $('[data-st-label]').textContent = sketch ? 'Sketch mode' : p >= 1 ? 'Final' : p > 0 ? 'Rendering' : 'Wireframe';
-  $('[data-st-val]').textContent = sketch ? '' : `${Math.round(p * 100)}%`;
+  // hero drifts up and fades a little as you leave it
+  const h = clamp(-rh.top / rh.height);
+  stage.style.setProperty('--h', h.toFixed(4));
 
-  maniSec.style.setProperty('--m', still ? 1 : clamp(prog(rm) * 1.25).toFixed(4));
+  // manifesto lights up word by word while it crosses the screen
+  maniSec.style.setProperty('--m', still ? 1 : clamp((vh * 0.85 - rm.top) / (rm.height * 0.9)).toFixed(4));
 
+  // case studies: a continuous position between steps, measured at the middle of the screen
   cases.forEach((c, k) => {
-    const n = c.steps.length;
-    const s = Math.min(n - 1, Math.floor(prog(rc[k]) * n));
-    if (s === c.active) return;
-    c.active = s;
-    c.steps.forEach((el, i) => el.classList.toggle('on', i === s));
-    c.scrs.forEach((el, i) => el.classList.toggle('on', i === s));
-    c.rail.forEach((el, i) => el.classList.toggle('on', i === s));
-    if (c.urls[s]) c.url.textContent = c.urls[s];
+    const centers = caseRects[k].steps.map((r) => r.top + r.height / 2);
+    const mid = vh * (innerWidth <= 820 ? 0.7 : 0.5); // phones: the sticky screen covers the top
+    let pos = 0;
+    if (mid <= centers[0]) pos = 0;
+    else if (mid >= centers[centers.length - 1]) pos = centers.length - 1;
+    else {
+      const i = centers.findIndex((cy, j) => mid >= cy && mid < centers[j + 1]);
+      pos = i + (mid - centers[i]) / (centers[i + 1] - centers[i]);
+    }
+    // each next screen fades in on top of the current one, so the frame is never empty
+    c.scrs.forEach((el, i) => {
+      const a = i === 0 ? 1 : clamp((pos - (i - 0.62)) / 0.42);
+      el.style.opacity = a.toFixed(3);
+      el.style.transform = `translateY(${((1 - a) * 5).toFixed(2)}%) scale(${(0.97 + a * 0.03).toFixed(4)})`;
+      el.classList.toggle('off', a < 0.02 || i < Math.floor(pos)); // hidden, or fully covered by a newer screen
+    });
+    c.steps.forEach((el, i) => el.style.setProperty('--f', clamp(1 - Math.abs(pos - i) * 1.1).toFixed(3)));
+    const s = Math.round(pos);
+    if (s !== c.active) {
+      c.active = s;
+      c.rail.forEach((el, i) => el.classList.toggle('on', i === s));
+      if (c.urls[s]) c.url.textContent = c.urls[s];
+    }
   });
+
+  // gentle reveal for headings and blocks as they arrive
+  reveals.forEach((el, i) => el.classList.toggle('in', rr[i] < vh * 0.92));
 }
 let ticking = false;
 const request = () => {
   if (!ticking) (ticking = true), requestAnimationFrame(() => ((ticking = false), frame()));
 };
+if (lenis) lenis.on('scroll', request);
 addEventListener('scroll', request, { passive: true });
 addEventListener('resize', request);
 frame();
+
+// rail buttons jump to their step
+cases.forEach((c) => c.rail.forEach((b, i) => b.addEventListener('click', () => scrollTo(c.steps[i]))));
 
 // ---------- Final / Sketch switch for the whole site ----------
 const setMode = (sk) => {
@@ -95,7 +203,8 @@ const setMode = (sk) => {
   root.classList.toggle('sketch', sk);
   $('#m-sketch').setAttribute('aria-pressed', sk);
   $('#m-final').setAttribute('aria-pressed', !sk);
-  frame();
+  if (building) finishBuild();
+  paintHero();
 };
 $('#m-sketch').addEventListener('click', () => setMode(true));
 $('#m-final').addEventListener('click', () => setMode(false));

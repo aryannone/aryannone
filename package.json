@@ -10,5 +10,8 @@
   },
   "devDependencies": {
     "vite": "7.3.8"
+  },
+  "dependencies": {
+    "lenis": "1.3.27"
   }
 }
