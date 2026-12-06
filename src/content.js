@@ -78,7 +78,7 @@ export const journal = [
   { title: 'Kashiyatra ’26 · 3rd prize', when: 'IIT BHU · Aayam', text: 'Stage play with Aayam at IIT BHU’s cultural festival.', photo: '', placeholder: 'Kashiyatra photo + certificate' },
   { title: 'IPL Auction Showdown', when: 'Host', text: 'Hosted the live finale for 36 finalists. PR, participant engagement, live auction memes, team coordination.', photo: '', placeholder: 'Finale photo' },
   { title: 'MLA business card', when: 'Design', text: 'Designed the card we hand to library owners on offline visits.', photo: '/img/mla-card.jpg', alt: 'My Library App business card held up in front of its Instagram page' },
-  { title: 'Sportsify', when: '2025–26 & 2026–27 · Core team', text: 'Planning, coordination and sports events for the community.', photo: '', placeholder: '' },
+  { title: 'Sportify', when: '2025–26 & 2026–27 · Core team', text: 'Planning, coordination and sports events for the community.', photo: '', placeholder: '' },
   { title: 'Events I helped run', when: 'Volunteer & support', text: 'Margazhi ’26 (volunteering & coordination), MindMuse, Savan ’26, Traitors, Sports Trivia.', photo: '', placeholder: 'Event photos' },
   { title: 'School stage', when: 'Host & organiser', text: 'Organised and hosted the 11th-standard farewell and a boys’ dance performance.', photo: '', placeholder: '' },
 ];
@@ -144,7 +144,7 @@ export const resume = {
       ],
     },
     {
-      role: 'Core Team Member', org: 'Sportsify', when: '2025–26 & 2026–27',
+      role: 'Core Team Member', org: 'Sportify', when: '2025–26 & 2026–27',
       points: ['Plan and coordinate sports-related activities and events for the community.'],
     },
   ],

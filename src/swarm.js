@@ -38,7 +38,11 @@ export function createSwarm(count = 10) {
   let raf = 0, last = performance.now();
   const vw = () => innerWidth, vh = () => innerHeight;
   const visible = (r) => r.bottom > 0 && r.top < vh() && r.width > 0;
-  const restSpot = () => ({ x: vw() - (vw() < 820 ? 70 : 120), y: vh() - (vw() < 820 ? 120 : 110) - lift });
+  // home: the empty middle of the top bar, where the cursor can never cover content
+  const restSpot = () => {
+    const bar = document.querySelector('.bar')?.getBoundingClientRect();
+    return bar ? { x: vw() * (vw() < 820 ? 0.42 : 0.4), y: bar.top + bar.height / 2 - 10 } : { x: vw() - 120, y: vh() - 110 - lift };
+  };
   // the dock: a tidy column in the right margin, away from the text
   const dock = (i) => ({ x: vw() - (vw() < 820 ? 18 : 34), y: vh() * 0.22 + (i * vh() * 0.5) / Math.max(1, count - 1) });
 

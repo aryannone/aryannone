@@ -295,8 +295,17 @@ const dockLinks = $$('[data-dock-link]', dock);
 const dockTargets = dockLinks.map((a) => $(`#${a.dataset.dockLink}`));
 let dockShown = null, dockActive = null, lastDockClick = -1;
 dockLinks.forEach((a, i) => a.addEventListener('click', () => (lastDockClick = i)));
+let dockLastY = scrollY, dockIdle = 0;
 function paintDock() {
-  const show = scrollY > innerHeight * 0.95;
+  // slide away while scrolling down so it never sits on what you're reading;
+  // come back when scrolling up, after a short pause (desktop), or at the end of the page
+  const y = scrollY, goingDown = y > dockLastY + 2, goingUp = y < dockLastY - 2;
+  dockLastY = y;
+  const atEnd = y > document.documentElement.scrollHeight - innerHeight - 140;
+  let show = y > innerHeight * 0.95;
+  if (show && !atEnd) show = goingUp || (!goingDown && dockShown);
+  clearTimeout(dockIdle);
+  if (!show && innerWidth > 820 && y > innerHeight * 0.95) dockIdle = setTimeout(() => { dockShown = false; dockLastY = scrollY; forceDock(); }, 600);
   if (show !== dockShown) {
     dockShown = show;
     dock.classList.toggle('show', show);
@@ -322,6 +331,12 @@ function paintDock() {
       dock.scrollTo({ left: a.offsetLeft - (dock.clientWidth - a.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
     }
   }
+}
+function forceDock() {
+  dockShown = true;
+  dock.classList.add('show');
+  dock.inert = false;
+  swarm?.setLift(innerWidth < 820 ? 84 : 76);
 }
 paintDock();
 addEventListener('scroll', paintDock, { passive: true });
