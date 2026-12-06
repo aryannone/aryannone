@@ -9,7 +9,7 @@
 // =====================================================================
 const ARROW = (fill) =>
   `<svg viewBox="0 0 24 24"><path d="M3 2l7.5 19 2.7-7.8L21 10.5z" fill="${fill}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-const ACC = () => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#12b886';
+const ACC = () => getComputedStyle(document.documentElement).getPropertyValue('--acc').trim() || '#e0218a';
 const COLORS = () => Array.from({ length: 10 }, (_, i) => [ACC(), '#1f6bff', '#0e0e0e'][i % 3]);
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));

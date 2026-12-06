@@ -62,7 +62,7 @@ export function resumeHTML() {
 
 // Styles for the sheet; shared by the site and the PDF.
 export const resumeCSS = `
-.cv { --cv-ink: #111; --cv-mute: #555; --cv-line: #e4e4e0; --cv-acc: #077a57;
+.cv { --cv-ink: #111; --cv-mute: #555; --cv-line: #e4e4e0; --cv-acc: #951545;
   color: var(--cv-ink); font: 10.5pt/1.45 Inter, system-ui, sans-serif; }
 .cv a { color: inherit; text-decoration: none; }
 .cv-head { padding-bottom: 12px; border-bottom: 2px solid var(--cv-ink); }

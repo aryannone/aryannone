@@ -13,31 +13,6 @@ document.title = `${profile.name} · Portfolio`;
 
 const root = document.documentElement;
 
-// Colour previews: ?accent=violet (or emerald, coral, teal, orange) tries another accent colour.
-// Each pair is [bright colour for shapes and cursors, deeper shade for text and buttons].
-const ACCENTS = {
-  emerald: ['#12b886', '#077a57'],
-  violet: ['#7c4dff', '#5b2fd6'],
-  coral: ['#ff5470', '#d1224a'],
-  teal: ['#14b8b0', '#0a7c77'],
-  orange: ['#ff4f1f', '#d63a0f'],
-  magenta: ['#e0218a', '#b3126b'],
-  pink: ['#ff4d9d', '#c8206f'],
-  crimson: ['#e5383b', '#b5191e'],
-  lime: ['#84cc16', '#4d7c0f'],
-  amber: ['#f5a524', '#a15c00'],
-  indigo: ['#5b4bff', '#3a2fc0'],
-  plum: ['#a43cc9', '#7c1fa0'],
-  forest: ['#2f9e44', '#1e6b2e'],
-  cyan: ['#06b6d4', '#0e7490'],
-  burgundy: ['#c2255c', '#951545'],
-  berry: ['#e0218a', '#951545'], // magenta shapes + burgundy text
-};
-const accentName = new URLSearchParams(location.search).get('accent');
-if (ACCENTS[accentName]) {
-  root.style.setProperty('--acc', ACCENTS[accentName][0]);
-  root.style.setProperty('--acc-ink', ACCENTS[accentName][1]);
-}
 const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];

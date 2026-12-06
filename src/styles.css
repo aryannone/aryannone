@@ -6,7 +6,7 @@
 :root {
   color-scheme: light;
   --ink: #0e0e0e; --paper: #fff; --mute: #5b5b58; --line: #e6e6e2;
-  --acc: #12b886; --acc-ink: #077a57; --sel: #1f6bff;
+  --acc: #e0218a; --acc-ink: #951545; --sel: #1f6bff;
   --bar: #e3e3df; --wire: #a3a3a0; --wbg: #f6f6f3;
   --dark: #0e0e0e; --dark-2: #1b1b1b; --dark-line: #2c2c2c;
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -315,7 +315,7 @@ html.intro { overflow: hidden; }
 .dock a:hover { background: rgba(14, 14, 14, .06); }
 .dock a[aria-current] { background: var(--ink); color: #fff; }
 .dock .dock-cv { margin-left: 4px; background: var(--acc-ink); color: #fff; font-weight: 600; }
-.dock .dock-cv:hover { background: #05603f; }
+.dock .dock-cv:hover { background: #6e0f33; }
 
 /* ---------- résumé panel ---------- */
 .cvwrap { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) 16px max(16px, env(safe-area-inset-bottom, 0px)); }
