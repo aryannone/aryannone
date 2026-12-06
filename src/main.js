@@ -2,6 +2,7 @@ import 'lenis/dist/lenis.css';
 import './styles.css';
 import Lenis from 'lenis';
 import { renderPage } from './render.js';
+import { createSwarm, sleep } from './swarm.js';
 import { profile, caseStudies } from './content.js';
 
 const app = document.getElementById('app');
@@ -39,8 +40,8 @@ wire.inert = true;
 $$('img', wire).forEach((i) => i.removeAttribute('fetchpriority'));
 stage.insertBefore(wire, finalLayer);
 const pieces = $$('[data-b]', wire);
-const cursor = $('.cursor', stage);
 const stLabel = $('[data-st-label]'), stVal = $('[data-st-val]'), replayBtn = $('[data-replay]');
+const swarm = still ? null : createSwarm(10);
 
 let sketch = false;
 let p = 0; // render progress of the hero, 0 = wireframe, 1 = final
@@ -51,26 +52,32 @@ const paintHero = () => {
   stLabel.textContent = sketch ? 'Sketch mode' : v >= 1 ? 'Final' : v > 0 ? 'Rendering' : 'Wireframe';
   stVal.textContent = sketch || v >= 1 ? '' : `${Math.round(v * 100)}%`;
 };
-const moveCursor = (x, y, smooth) => {
-  cursor.style.transition = smooth ? 'transform .38s cubic-bezier(.3,.8,.3,1)' : 'none';
-  cursor.style.transform = `translate(${x}px, ${y}px)`;
-};
 
-// The intro: draw the wireframe piece by piece, sweep the render across, then hand over to scrolling.
-let timers = [], raf = 0, building = false;
-function finishBuild() {
-  timers.forEach(clearTimeout);
-  timers = [];
-  cancelAnimationFrame(raf);
-  pieces.forEach((el) => el.classList.add('in'));
-  p = 1;
-  paintHero();
+// The intro: ten cursors draw the wireframe piece by piece, sweep the render
+// across together, then merge into one cursor and hand over to scrolling.
+let timers = [], raf = 0, building = false, run = 0;
+function unlock() {
   building = false;
   root.classList.remove('intro');
   stage.classList.remove('sweeping');
   lenis?.start();
   replayBtn.hidden = false;
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, skip, true));
+  pump();
+}
+function finishBuild() {
+  run++;
+  timers.forEach(clearTimeout);
+  timers = [];
+  cancelAnimationFrame(raf);
+  pieces.forEach((el) => el.classList.add('in'));
+  p = 1;
+  paintHero();
+  if (swarm) {
+    swarm.showSmall(false);
+    swarm.rest(0);
+  }
+  unlock();
 }
 function skip(e) {
   if (e.type === 'keydown' && ['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) return;
@@ -78,6 +85,7 @@ function skip(e) {
 }
 function playBuild() {
   if (still || sketch) return finishBuild();
+  const id = ++run;
   building = true;
   root.classList.add('intro');
   lenis?.stop();
@@ -86,25 +94,46 @@ function playBuild() {
   p = 0;
   paintHero();
   const box = stage.getBoundingClientRect();
-  moveCursor(box.width * 0.5, box.height * 0.55, false);
-  pieces.forEach((el, i) => {
+  const n = swarm.count;
+  // start as a loose cluster in the middle of the screen
+  swarm.hideBig();
+  for (let i = 0; i < n; i++) swarm.move(i, box.width * 0.5 + (i % 5) * 14 - 28, box.height * 0.5 + Math.floor(i / 5) * 16, 0);
+  swarm.showSmall(true);
+  // two cursors per piece: one goes to its left edge, one to its middle
+  pieces.forEach((el, k) => {
     timers.push(setTimeout(() => {
       const r = el.getBoundingClientRect();
-      moveCursor(r.left - box.left + Math.min(r.width * 0.35, 120), r.top - box.top + Math.min(r.height * 0.5, 60), true);
-      timers.push(setTimeout(() => el.classList.add('in'), 160));
-    }, 250 + i * 230));
+      const pair = [k * 2 % n, (k * 2 + 1) % n];
+      swarm.move(pair[0], r.left + Math.min(16, r.width * 0.1), r.top + Math.min(r.height * 0.5, 50), 360);
+      swarm.move(pair[1], r.left + Math.min(r.width * 0.55, 240), r.top + Math.min(r.height * 0.7, 90), 420);
+      timers.push(setTimeout(() => {
+        el.classList.add('in');
+        swarm.flash(el.getBoundingClientRect());
+      }, 300));
+    }, 200 + k * 230));
   });
-  const sweepAt = 250 + pieces.length * 230 + 250, dur = 1400;
+  // then all ten ride the render line from left to right
+  const sweepAt = 200 + pieces.length * 230 + 300, dur = 1350;
   timers.push(setTimeout(() => {
     const t0 = performance.now();
     stage.classList.add('sweeping');
     const step = (now) => {
+      if (id !== run) return;
       const k = clamp((now - t0) / dur);
       p = ease(k);
       paintHero();
-      moveCursor(p * box.width + 2, box.height * 0.58, false);
+      const x = box.left + p * box.width;
+      for (let i = 0; i < n; i++) swarm.move(i, x - (i % 3) * 9, box.top + box.height * (0.12 + (0.76 * i) / (n - 1)), 0);
       if (k < 1) raf = requestAnimationFrame(step);
-      else timers.push(setTimeout(finishBuild, 250));
+      else {
+        // merge on the photo's corner, then hand over
+        const ph = $('.pwrap', finalLayer).getBoundingClientRect();
+        swarm.merge(ph.left + ph.width * 0.15, ph.bottom - 10).then(() => {
+          if (id !== run) return;
+          unlock();
+          timers.push(setTimeout(() => swarm.rest(), 900));
+        });
+      }
     };
     raf = requestAnimationFrame(step);
   }, sweepAt));
@@ -112,8 +141,83 @@ function playBuild() {
 }
 replayBtn.addEventListener('click', () => {
   scrollTo(0);
-  setTimeout(playBuild, 300);
+  setTimeout(playBuild, 350);
 });
+
+// ---------- every later section gets built by the same team ----------
+// Groups and the pieces inside them, in build order.
+const groups = [
+  ['.work-intro', (g) => [...g.children]],
+  ...$$('.cs').map((cs) => [cs, (g) => [...$$('.cs-intro > *', g), $('.rail', g), $('.frame', g)], '.cs-intro']),
+  ['.ngrid', (g) => $$('.num', g)],
+  ['.jhead', (g) => [...$$('h2, p', g), $('.jbtns', g), ...$$('.jcard', $('[data-strip]'))]],
+  ['.agrid', (g) => [$('.apic', g), $('h2', g), ...$$('.acopy p', g), $('.tags', g)]],
+  ['.cols', (g) => [...$$('h3', g), ...$$('.edu li', g), ...$$('.kit > div', g)]],
+  ['.contact', (g) => [$('h2', g), ...$$('.crow > *', g), $('.closing', g)]],
+].map(([sel, items, trigger]) => {
+  const el = typeof sel === 'string' ? $(sel) : sel;
+  const list = items(el).filter(Boolean);
+  return { el, trigger: trigger ? $(trigger, el) : el, items: list, done: false };
+});
+groups.forEach((g) => g.items.forEach((it) => it.classList.add('bi')));
+
+const queue = [];
+let busy = false;
+const inView = (r) => r.bottom > 0 && r.top < innerHeight;
+function buildNow(g) {
+  g.done = true;
+  g.items.forEach((it) => it.classList.add('built'));
+}
+async function buildWithTeam(g) {
+  const n = swarm.count;
+  const targets = g.items.filter((it) => inView(it.getBoundingClientRect()));
+  g.items.filter((it) => !targets.includes(it)).forEach((it) => it.classList.add('built')); // off-screen pieces just appear
+  if (!targets.length) return buildNow(g);
+  swarm.split();
+  await sleep(220);
+  const gap = Math.max(70, Math.min(170, 1100 / targets.length)); // pace adapts to the section: ~1–2 s in total
+  targets.forEach((it, j) => {
+    setTimeout(() => {
+      const r = it.getBoundingClientRect();
+      swarm.move(j % n, r.left + Math.min(r.width * 0.3, 140), r.top + Math.min(r.height * 0.5, 60), 380);
+      const helper = (j + 5) % n; // a second cursor helps on the same piece
+      swarm.move(helper, r.left + Math.min(r.width * 0.75, 320), r.top + Math.min(r.height * 0.3, 40), 440);
+      setTimeout(() => {
+        it.classList.add('built');
+        swarm.flash(it.getBoundingClientRect());
+      }, 340);
+    }, j * gap);
+  });
+  await sleep((targets.length - 1) * gap + 520);
+  const last = targets[targets.length - 1].getBoundingClientRect();
+  await swarm.merge(Math.min(innerWidth - 60, last.right - 20), Math.min(innerHeight - 60, last.bottom - 8));
+  g.done = true;
+  setTimeout(() => !busy && swarm.rest(), 700);
+}
+async function pump() {
+  if (busy || building || !queue.length) return;
+  busy = true;
+  while (queue.length) {
+    const g = queue.shift();
+    if (g.done) continue;
+    if (!swarm || sketch || !inView(g.trigger.getBoundingClientRect())) buildNow(g);
+    else await buildWithTeam(g);
+  }
+  busy = false;
+}
+const buildIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+  if (!en.isIntersecting) return;
+  const g = groups.find((x) => x.trigger === en.target);
+  if (g && !g.done && !queue.includes(g)) {
+    queue.push(g);
+    pump();
+  }
+}), { threshold: 0.3, rootMargin: '0px 0px -8% 0px' });
+groups.forEach((g) => buildIO.observe(g.trigger));
+// safety net: nothing stays hidden for long, even if the team is busy
+setInterval(() => groups.forEach((g) => !g.done && g.trigger.getBoundingClientRect().bottom < 0 && buildNow(g)), 1200);
+if (still) groups.forEach(buildNow);
+
 playBuild();
 
 // ---------- manifesto words ----------
@@ -137,8 +241,6 @@ const cases = $$('.cs').map((el, i) => ({
   urls: caseStudies[i].urls,
   active: -1,
 }));
-const reveals = $$('.work-intro, .numbers .num, .jhead, .agrid, .cols > div, .contact h2, .crow');
-reveals.forEach((el) => el.classList.add('rv'));
 
 function frame() {
   const vh = innerHeight;
@@ -146,7 +248,6 @@ function frame() {
   const rh = hero.getBoundingClientRect();
   const rm = maniSec.getBoundingClientRect();
   const caseRects = cases.map((c) => ({ box: c.el.getBoundingClientRect(), steps: c.steps.map((s) => s.getBoundingClientRect()) }));
-  const rr = reveals.map((el) => el.getBoundingClientRect().top);
 
   // hero drifts up and fades a little as you leave it
   const h = clamp(-rh.top / rh.height);
@@ -181,9 +282,6 @@ function frame() {
       if (c.urls[s]) c.url.textContent = c.urls[s];
     }
   });
-
-  // gentle reveal for headings and blocks as they arrive
-  reveals.forEach((el, i) => el.classList.toggle('in', rr[i] < vh * 0.92));
 }
 let ticking = false;
 const request = () => {
@@ -204,6 +302,7 @@ const setMode = (sk) => {
   $('#m-sketch').setAttribute('aria-pressed', sk);
   $('#m-final').setAttribute('aria-pressed', !sk);
   if (building) finishBuild();
+  if (sk) groups.forEach((g) => !g.done && buildNow(g));
   paintHero();
 };
 $('#m-sketch').addEventListener('click', () => setMode(true));

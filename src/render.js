@@ -7,7 +7,6 @@ export const esc = (s = '') =>
 const t = (s) => `<span class="t">${s}</span>`; // trusted markup from content.js (allows <b>)
 
 const ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
-const CURSOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2l7.5 19 2.7-7.8L21 10.5z" fill="#ff4f1f" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
 
 // ---------- screens inside each case-study frame ----------
 const screens = {
@@ -155,7 +154,6 @@ export function renderPage() {
           </div>
         </div>
         <div class="sweep" aria-hidden="true"></div>
-        <div class="cursor" aria-hidden="true">${CURSOR}<span>Aryan</span></div>
         <p class="status"><span data-st-label>Wireframe</span> <b data-st-val></b> <button type="button" class="replay" data-replay hidden>Replay build ↺</button></p>
         <p class="hint" aria-hidden="true">Scroll <span>↓</span></p>
       </div>
