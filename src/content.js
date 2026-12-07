@@ -28,6 +28,7 @@ export const manifesto = "I don't wait to know everything. I start, learn on the
 export const caseStudies = [
   {
     id: 'portfolio-verse',
+    stats: [{ text: 'Live', label: 'free in beta, with HTML export' }],
     title: 'Portfolio-Verse',
     role: 'Founder · Product & UX',
     link: { label: 'Open Portfolio-Verse', url: 'https://portfolio-verse-tau.vercel.app' },
@@ -41,6 +42,7 @@ export const caseStudies = [
   },
   {
     id: 'my-library-app',
+    stats: [{ n: 10, label: 'people on the team I coordinate' }, { n: 6, label: 'libraries I approached for feedback' }],
     title: 'My Library App',
     role: 'COO · Jul 2026 – present',
     link: { label: 'Visit mylibraryapp.in', url: 'https://mylibraryapp.in' },
@@ -54,6 +56,7 @@ export const caseStudies = [
   },
   {
     id: 'ipl-auction',
+    stats: [{ n: 500, suffix: '+', label: 'registrations' }, { n: 36, label: 'finalists, and I hosted the finale' }],
     title: 'IPL Auction Showdown 1v1',
     role: 'Concept & game design · Aug 2026',
     link: { label: 'Play IPL Auction 1v1', url: 'https://ipl-auction-showdown.vercel.app' },
@@ -67,17 +70,10 @@ export const caseStudies = [
   },
 ];
 
-export const numbers = [
-  { n: 500, suffix: '+', label: 'students in the Mentor Bros community' },
-  { n: 10, suffix: '', label: 'people on the My Library App team I coordinate' },
-  { n: 36, suffix: '', label: 'finalists hosted at the IPL Auction Showdown finale' },
-  { n: 3, suffix: 'rd', label: 'prize on stage at Kashiyatra ’26, IIT BHU' },
-];
-
 // Builder's journal: drag-to-scroll strip. photo: '' shows a labelled placeholder.
 export const journal = [
-  { title: 'Mentor Bros', when: 'Jul 2025 – Mar 2026 · Co-founder', text: 'A JEE mentorship initiative with two friends: a 500+ student community, free sessions averaging 35+ attendees and 20+ paid students. I mentored 15 students myself and designed the logo, tagline and socials.', photo: '/img/mentorbros-banner.jpg', alt: 'Mentor Bros banner: Have a bro at your each step towards success', fit: 'contain', bg: '#0b0b0b' },
-  { title: 'Kashiyatra ’26 · 3rd prize', when: 'IIT BHU · Aayam', text: 'Stage play with Aayam at IIT BHU’s cultural festival.', photo: '', placeholder: 'Kashiyatra photo + certificate' },
+  { title: 'Mentor Bros', stat: { n: 500, suffix: '+', label: 'student community' }, when: 'Jul 2025 – Mar 2026 · Co-founder', text: 'A JEE mentorship initiative with two friends: a 500+ student community, free sessions averaging 35+ attendees and 20+ paid students. I mentored 15 students myself and designed the logo, tagline and socials.', photo: '/img/mentorbros-banner.jpg', alt: 'Mentor Bros banner: Have a bro at your each step towards success', fit: 'contain', bg: '#0b0b0b' },
+  { title: 'Kashiyatra ’26 · 3rd prize', stat: { n: 3, suffix: 'rd', label: 'prize, IIT BHU' }, when: 'IIT BHU · Aayam', text: 'Stage play with Aayam at IIT BHU’s cultural festival.', photo: '', placeholder: 'Kashiyatra photo + certificate' },
   { title: 'IPL Auction Showdown', when: 'Host', text: 'Hosted the live finale for 36 finalists. PR, participant engagement, live auction memes, team coordination.', photo: '', placeholder: 'Finale photo' },
   { title: 'MLA business card', when: 'Design', text: 'Designed the card we hand to library owners on offline visits.', photo: '/img/mla-card.jpg', alt: 'My Library App business card held up in front of its Instagram page' },
   { title: 'Sportify', when: 'Nov 2025 – present · Core team', text: 'Sports event operations, team leadership, hosting, community management and PR.', photo: '', placeholder: '' },

@@ -389,6 +389,30 @@ html.cv-open { overflow: hidden; }
   .agrid, .cols { grid-template-columns: 1fr; }
   .apic { width: min(70%, 280px); }
 }
+/* ---------- numbers that live with their work ---------- */
+.cs-stats { display: flex; flex-wrap: wrap; gap: 16px 28px; margin-top: var(--sp-block); }
+.stat { display: flex; flex-direction: column; gap: 2px; min-width: 120px; padding-top: 10px; border-top: 2px solid var(--acc); }
+.stat b { font: 900 clamp(36px, 26px + 2.4vw, 60px) / 1 Archivo, sans-serif; font-stretch: 125%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.stat > span:last-child { font-size: var(--fs-small); line-height: 1.4; color: #bdbdb8; max-width: 22ch; }
+.jcard { position: relative; }
+.jstat { position: absolute; top: 20px; left: 20px; z-index: 2; padding: 8px 12px 10px; border-radius: 10px; background: rgba(14, 14, 14, .88); color: #fff; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.jstat .stat { border: 0; padding: 0; min-width: 0; }
+.jstat .stat b { font-size: 30px; }
+.jstat .stat > span:last-child { font-size: 13px; color: #d9d9d4; }
+
+/* ---------- journal scene (fly in, orbit, spotlight, settle) ---------- */
+.journal.orbit { padding-block: 0; overflow: clip; }
+.journal.orbit .jpin { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: flex-start; padding-top: calc(env(safe-area-inset-top, 0px) + 84px); overflow: clip; }
+.journal.orbit .jhead { margin-bottom: auto; }
+.journal.orbit .jstrip { overflow: visible; scroll-snap-type: none; margin-bottom: clamp(24px, 6vh, 64px); }
+.journal.orbit.jlive .jstrip { pointer-events: none; }
+.journal.orbit .jcard { transition: none; will-change: transform, opacity; transform-origin: center; }
+.journal.orbit .jcard figcaption > span, .journal.orbit .jstat { opacity: var(--tx, 0); }
+.jskip { position: absolute; right: max(5vw, 16px); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); z-index: 400; min-height: 40px; padding: 0 16px; border-radius: 99px; border: 1px solid var(--line); background: rgba(255, 255, 255, .9); font-weight: 600; font-size: 14px; cursor: pointer; opacity: 0; pointer-events: none; transition: opacity .3s; }
+.journal.orbit .jpin { position: sticky; }
+.journal.jlive .jskip { opacity: 1; pointer-events: auto; }
+.journal:not(.orbit) .jskip { display: none; }
+
 /* =====================================================================
    Type & spacing system
    One fluid scale for every screen (no jumps between breakpoints).

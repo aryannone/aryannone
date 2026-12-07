@@ -88,6 +88,10 @@ const screens = {
   ],
 };
 
+// a number that belongs to the work around it (counts up when it is drawn)
+const stat = (x) =>
+  `<div class="stat">${x.text ? `<b>${esc(x.text)}</b>` : `<b data-count="${x.n}" data-suffix="${esc(x.suffix || '')}" aria-hidden="true">0${esc(x.suffix || '')}</b><span class="sr-only">${x.n}${esc(x.suffix || '')}</span>`}<span>${esc(x.label)}</span></div>`;
+
 function caseStudy(cs, n) {
   const sc = screens[cs.id];
   return `
@@ -98,6 +102,7 @@ function caseStudy(cs, n) {
           <p class="cs-num">${t(`Case study ${n}`)}</p>
           <h3 class="disp" id="${cs.id}-title">${t(esc(cs.title))}</h3>
           <p class="cs-role">${t(esc(cs.role))}</p>
+          ${cs.stats ? `<div class="cs-stats">${cs.stats.map(stat).join('')}</div>` : ''}
         </header>
         ${cs.steps.map((s, i) => `
           <article class="step" data-step="${i}">
@@ -166,13 +171,8 @@ export function renderPage() {
       ${C.caseStudies.map((cs, i) => caseStudy(cs, i + 1)).join('')}
     </div>
 
-    <section class="numbers pad" aria-label="By the numbers">
-      <div class="ngrid">
-        ${C.numbers.map((x) => `<div class="num"><b data-count="${x.n}" data-suffix="${esc(x.suffix)}" aria-hidden="true">0${esc(x.suffix)}</b><span class="sr-only">${x.n}${esc(x.suffix)}</span><span>${t(esc(x.label))}</span></div>`).join('')}
-      </div>
-    </section>
-
     <section class="journal" id="journal" aria-label="Builder's journal">
+      <div class="jpin">
       <div class="jhead pad">
         <div><h2 class="disp">${t('Builder’s journal')}</h2><p>${t('Experiences, experiments and events that shaped how I learn and build.')}</p></div>
         <div class="jbtns"><button type="button" data-j="-1" aria-label="Previous">←</button><button type="button" data-j="1" aria-label="Next">→</button></div>
@@ -180,9 +180,12 @@ export function renderPage() {
       <div class="jstrip pad" data-strip tabindex="0" aria-label="Journal entries, scroll sideways">
         ${C.journal.map((j, i) => `
           <figure class="jcard" style="--r:${[-1.5, 1.2, -0.8, 1.6, -1.2, 0.9, -1.4][i % 7]}deg">
+            ${j.stat ? `<div class="jstat">${stat(j.stat)}</div>` : ''}
             <div class="jimg ph${j.photo ? '' : ' empty'}" style="${j.bg ? `background:${j.bg}` : ''}">${j.photo ? `<img src="${esc(j.photo)}" alt="${esc(j.alt || '')}" loading="lazy" style="object-fit:${j.fit || 'cover'}">` : `<span>${esc(j.placeholder || j.title)}</span>`}</div>
             <figcaption><small>${t(esc(j.when))}</small><b>${t(esc(j.title))}</b><span>${t(esc(j.text))}</span></figcaption>
           </figure>`).join('')}
+      </div>
+      <button type="button" class="jskip" data-jskip>Skip ↓</button>
       </div>
     </section>
 

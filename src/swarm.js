@@ -101,7 +101,22 @@ export function createSwarm(count = 10) {
     agents.forEach((a) => {
       const tk = a.task;
       let k = 9;
-      if (tk) {
+      if (tk && tk.role === 'attend') {
+        // stay with a card in the spotlight: one holds its corner, one runs along its title
+        const r = tk.el.getBoundingClientRect();
+        const t = (now - tk.t0) / 1000;
+        if (tk.slot === 0) {
+          a.tx = r.right - 6 + Math.sin(t * 3) * 3;
+          a.ty = r.bottom - 6 + Math.cos(t * 3) * 3;
+        } else {
+          const title = tk.el.querySelector('figcaption b')?.getBoundingClientRect() || r;
+          const u = (Math.sin(t * 2.2) + 1) / 2;
+          a.tx = title.left + title.width * u;
+          a.ty = title.top + title.height * 0.6;
+        }
+        k = 10;
+        if (now > tk.until) a.task = null;
+      } else if (tk) {
         const job = tk.job, r = job.el.getBoundingClientRect();
         const start = job.kind === 'text' ? { x: r.left, y: r.top + Math.min(r.height * 0.5, 22) }
           : job.kind === 'click' ? { x: r.left + Math.min(r.width * 0.4, 60), y: r.top + r.height * 0.55 }
@@ -194,6 +209,15 @@ export function createSwarm(count = 10) {
       wake();
     },
     setSweep(s) { sweep = s; wake(); },
+    // two cursors stay with an element for a while (journal spotlight)
+    attend(el, ms = 1200) {
+      if (merged && !merging) api.split();
+      const now = performance.now();
+      agents.forEach((a) => a.task?.role === 'attend' && (a.task = null)); // hand over to the new card
+      const free = agents.filter((a) => !a.task);
+      free.slice(0, 2).forEach((a, slot) => (a.task = { role: 'attend', el, slot, t0: now, until: now + ms }));
+      wake();
+    },
     setAutoMerge(on) { autoMerge = on; },
     // keep the resting cursor clear of the bottom dock
     setLift(px) {
@@ -254,7 +278,7 @@ export function createSwarm(count = 10) {
       jobs.forEach(complete);
       jobs = [];
       agents.forEach((a) => {
-        if (a.task) complete(a.task.job);
+        if (a.task?.job) complete(a.task.job);
         a.task = null;
         a.el.classList.remove('on');
       });

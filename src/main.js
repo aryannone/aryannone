@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { renderPage } from './render.js';
 import { createSwarm } from './swarm.js';
 import { resumeCSS } from './resume.js';
+import { createJournal } from './journal.js';
 import { profile, caseStudies } from './content.js';
 
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: resumeCSS }));
@@ -139,8 +140,7 @@ replayBtn.addEventListener('click', () => {
 const buildable = [
   ...$('.work-intro').children,
   ...$$('.cs').flatMap((cs) => [...$$('.cs-intro > *', cs), $('.rail', cs), $('.frame', cs)]),
-  ...$$('.ngrid .num'),
-  ...$$('.jhead h2, .jhead p, .jhead .jbtns'), ...$$('.jcard'),
+  ...$$('.jhead h2, .jhead p, .jhead .jbtns'),
   $('.apic'), $('.acopy h2'), ...$$('.acopy p'), $('.acopy .tags'),
   ...$$('.cols h3, .edu li, .kit > div'),
   $('.contact h2'), ...$$('.crow > *'), $('.closing'),
@@ -486,6 +486,9 @@ paintSeats();
 }
 
 // ---------- numbers count up when they come into view ----------
+// ---------- Builder's journal scene ----------
+createJournal({ swarm, still, lenis, scrollToY: (y) => (lenis ? lenis.scrollTo(y) : scrollTo(0, y)) });
+
 // count up at the moment each number gets drawn
 $$('[data-count]').forEach((el) => {
   const to = +el.dataset.count, suf = el.dataset.suffix;
@@ -499,7 +502,7 @@ $$('[data-count]').forEach((el) => {
     };
     requestAnimationFrame(tick);
   };
-  const host = el.closest('.bi');
+  const host = el.closest('.bi, .jcard');
   if (!host || host.classList.contains('built')) run();
   else host.addEventListener('built', run, { once: true });
 });
