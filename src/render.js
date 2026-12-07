@@ -106,7 +106,7 @@ function caseStudy(cs, n) {
         </header>
         ${cs.steps.map((s, i) => `
           <article class="step" data-step="${i}">
-            <p class="step-tab">${esc(s.tab)}</p>
+            <p class="step-tab"><span class="step-n">${String(i + 1).padStart(2, '0')} / ${String(cs.steps.length).padStart(2, '0')}</span>${esc(s.tab)}</p>
             <h4 class="disp">${t(s.h)}</h4>
             <p>${t(s.p)}</p>
             ${i === cs.steps.length - 1 && cs.link ? `<a class="go" href="${esc(cs.link.url)}" target="_blank" rel="noopener">${esc(cs.link.label)} ${ARROW}</a>` : ''}

@@ -198,6 +198,7 @@ const cases = $$('.cs').map((el, i) => ({
   scrs: $$('.scr', el),
   rail: $$('.rail button', el),
   url: $('[data-url]', el),
+  stick: $('.cs-stick', el),
   urls: caseStudies[i].urls,
   active: -1,
 }));
@@ -207,7 +208,7 @@ function frame() {
   // read everything first
   const rh = hero.getBoundingClientRect();
   const rm = maniSec.getBoundingClientRect();
-  const caseRects = cases.map((c) => ({ box: c.el.getBoundingClientRect(), steps: c.steps.map((s) => s.getBoundingClientRect()) }));
+  const caseRects = cases.map((c) => ({ box: c.el.getBoundingClientRect(), stick: c.stick.getBoundingClientRect(), steps: c.steps.map((s) => s.getBoundingClientRect()) }));
 
   // hero drifts up and fades a little as you leave it
   const h = clamp(-rh.top / rh.height);
@@ -219,7 +220,8 @@ function frame() {
   // case studies: a continuous position between steps, measured at the middle of the screen
   cases.forEach((c, k) => {
     const centers = caseRects[k].steps.map((r) => r.top + r.height / 2);
-    const mid = vh * (innerWidth <= 820 ? 0.7 : 0.5); // phones: the sticky screen covers the top
+    // the reading line: middle of the screen, or on phones the middle of the space below the sticky screen
+    const mid = innerWidth <= 820 ? (Math.max(0, caseRects[k].stick.bottom) + vh) / 2 : vh * 0.5;
     let pos = 0;
     if (mid <= centers[0]) pos = 0;
     else if (mid >= centers[centers.length - 1]) pos = centers.length - 1;

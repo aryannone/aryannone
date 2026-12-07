@@ -469,13 +469,26 @@ p, li { text-wrap: pretty; }
 /* journal: snapping respects the side margin, so the first card is never cut off */
 .jstrip { scroll-padding-inline: max(5vw, 16px, env(safe-area-inset-left, 0px)); gap: clamp(16px, 2vw, 24px); }
 
+/* case studies: balanced columns, titles in 1-2 lines, shorter gaps between steps */
+.cs-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 4.5vw, 80px); }
+.cs-intro { min-height: 56vh; }
+.cs-intro h3 { font-size: clamp(40px, 22px + 3.4vw, 76px); line-height: 1; }
+.step { min-height: 62vh; }
+.step-tab { display: flex; align-items: baseline; gap: 10px; }
+.step-n { font-variant-numeric: tabular-nums; color: #8a8a86; font-weight: 600; }
+.cs-stats { gap: 16px clamp(20px, 3vw, 36px); }
+
 /* tablets and phones (one column) */
 @media (max-width: 820px) {
   .hero h1 { font-size: clamp(44px, min(11vw, 8vh), 88px); margin: 20px 0 14px; }
   .hero .line { font-size: clamp(18px, 14px + 1.3vw, 25px); }
   .pwrap { width: clamp(96px, 28vw, 230px); }
   .proof { font-size: var(--fs-small); }
-  .step { min-height: 54svh; padding-top: var(--sp-block); }
+  /* phones/tablets: a smaller sticky screen, each step centred in the space below it */
+  .cs-stick { padding-top: calc(env(safe-area-inset-top, 0px) + 64px); padding-bottom: 14px; }
+  .cs-stick .frame { width: min(100%, calc(34svh * 1.6)); margin-inline: auto; }
+  .step { min-height: 58svh; padding-block: var(--sp-block); justify-content: center; }
+  .cs-intro h3 { font-size: clamp(36px, 10vw, 64px); }
   .step p { font-size: var(--fs-body); }
   .cs-intro { min-height: 0; padding-block: var(--sp-block); }
   .jcard { flex-basis: clamp(250px, 70vw, 340px); }
