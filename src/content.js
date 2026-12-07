@@ -22,6 +22,16 @@ export const profile = {
   ],
 };
 
+// The three things I've built or co-run. They come out of the "A" on the loading
+// screen (in this order) and then sit in the footer of the hero.
+export const ventures = [
+  { id: 'mentorbros', name: 'Mentor Bros', tagline: 'Have a bro at your each step towards success!', logo: '/img/mentorbros-logo.jpg', shape: 'v-round' },
+  { id: 'mla', name: 'My Library App', tagline: 'A digital space for library owners', logo: '/img/mla-logo.jpg', shape: 'v-square' },
+  { id: 'pv', name: 'Portfolio-Verse', tagline: 'Your portfolio, ready in ten minutes.', logo: '', shape: 'v-mark' },
+];
+// footer order, left to right
+export const ventureOrder = ['mla', 'pv', 'mentorbros'];
+
 export const manifesto = "I don't wait to know everything. I start, learn on the way, and figure it out.";
 
 // Case studies: each step changes the screen inside the pinned frame.

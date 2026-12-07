@@ -128,9 +128,36 @@ function caseStudy(cs, n, next) {
   </section>`;
 }
 
+// Portfolio-Verse's own mark (cap, round head, open-book legs), drawn so the parts can animate
+export const PV_MARK = `<svg class="pv-mark" viewBox="0 0 650 800" aria-hidden="true">
+  <g fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round" stroke-linecap="round">
+    <g class="pv-leg pv-leg-l"><path d="M240 482H325L198 770 25 768Z"/></g>
+    <g class="pv-leg pv-leg-r"><path d="M332 482H415L620 770H450Z"/></g>
+  </g>
+  <circle class="pv-head" cx="330" cy="312" r="138" fill="#8c52ff"/>
+  <g class="pv-cap" fill="none" stroke="currentColor" stroke-width="34" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M155 69 425 25 360 133C250 150 180 215 162 340L25 345Z"/>
+    <path class="pv-tassel" d="M70 345V440"/>
+  </g>
+</svg>`;
+
+// one logo + name + tagline (used by the loading screen and the hero footer)
+const venture = (v, cls) => `
+  <li class="${cls}" data-v="${v.id}">
+    <span class="${cls}-logo ${v.shape}">${v.logo ? `<img src="${esc(v.logo)}" alt="" width="96" height="96">` : PV_MARK}</span>
+    <span class="${cls}-text"><b>${esc(v.name)}</b><small>${esc(v.tagline)}</small></span>
+  </li>`;
+
 export function renderPage() {
   const p = C.profile;
   return `
+  <div class="loader" aria-hidden="true">
+    <svg class="ld-m" viewBox="-6 -6 112 128">
+      <path class="ld-body" d="M50 4 L94 112 L50 84 L6 112 Z"/>
+      <path class="ld-tri" d="M50 42 L60.5 61 L39.5 61 Z"/>
+    </svg>
+    <ul class="ld-items">${C.ventures.map((v) => venture(v, 'ld')).join('')}</ul>
+  </div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="bar pad">
     <a class="mark" href="#top" aria-label="${esc(p.name)}, back to top">${esc(p.initials)}</a>
@@ -162,6 +189,9 @@ export function renderPage() {
         <div class="sweep" aria-hidden="true"></div>
         <p class="status"><span data-st-label>Wireframe</span> <b data-st-val></b> <button type="button" class="replay" data-replay hidden>Replay build ↺</button></p>
         <p class="hint" aria-hidden="true">Scroll <span>↓</span></p>
+        <ul class="hfoot pad" aria-label="Things I’ve built and run">
+          ${C.ventureOrder.map((id) => venture(C.ventures.find((v) => v.id === id), 'hf')).join('')}
+        </ul>
       </div>
     </section>
 

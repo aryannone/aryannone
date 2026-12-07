@@ -5,6 +5,7 @@ import { renderPage } from './render.js';
 import { createSwarm } from './swarm.js';
 import { resumeCSS } from './resume.js';
 import { createJournal } from './journal.js';
+import { runLoader } from './loader.js';
 import { profile, caseStudies } from './content.js';
 
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: resumeCSS }));
@@ -235,7 +236,16 @@ const holdIO = new IntersectionObserver((entries) => entries.forEach((en) => {
 }), { rootMargin: '0px 0px -45% 0px' });
 if (!still) holdTargets.forEach((t) => holdIO.observe(t));
 
-playBuild();
+// The loading screen plays first, on every load (not for people who ask for reduced motion)
+const LOADER = !still;
+if (LOADER) {
+  root.classList.add('intro');
+  lenis?.stop();
+  runLoader().then(() => playBuild());
+} else {
+  document.querySelector('.loader').hidden = true;
+  playBuild();
+}
 
 // ---------- manifesto words ----------
 const mani = $('[data-mani]');
