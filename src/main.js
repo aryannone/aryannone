@@ -198,16 +198,25 @@ const blockTouch = (e) => holding && e.cancelable && e.preventDefault();
 ['wheel', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, hurry, { passive: true }));
 addEventListener('touchmove', blockTouch, { passive: false });
 function hold(t) {
-  const waiting = visibleUnbuilt(t);
-  if (!waiting.length) return;
+  if (!visibleUnbuilt(t).length) return;
   holding = true;
-  lenis?.stop();
   root.classList.add('hold');
-  queueBuild(waiting);
+  // ease into the section: glide so its heading rests in the upper third, slowing down naturally
+  const target = Math.max(0, scrollY + t.getBoundingClientRect().top - innerHeight * 0.3);
+  const settle = () => {
+    if (!holding) return;
+    lenis?.stop();
+    queueBuild(visibleUnbuilt(t));
+  };
+  if (lenis && Math.abs(target - scrollY) > 4) {
+    lenis.scrollTo(target, { duration: 0.75, easing: (x) => 1 - (1 - x) ** 3, lock: true, force: true, onComplete: settle });
+    setTimeout(settle, 900); // in case the glide is interrupted
+  } else settle();
+  queueBuild(visibleUnbuilt(t));
   const t0 = performance.now();
   const check = () => {
     const left = visibleUnbuilt(t).length;
-    if (left && performance.now() - t0 < 3600) return setTimeout(check, 80);
+    if ((left || performance.now() - t0 < 900) && performance.now() - t0 < 4200) return setTimeout(check, 80);
     holding = false;
     root.classList.remove('hold');
     if (!root.classList.contains('cv-open')) lenis?.start();

@@ -56,7 +56,11 @@ p { text-wrap: pretty; }
 /* ---------- hero: pinned, swept from wireframe to final ---------- */
 .hero { height: 100svh; min-height: 600px; position: relative; }
 .stage { position: relative; height: 100%; overflow: hidden; }
-html.intro, html.hold { overflow: hidden; }
+html.intro { overflow: hidden; }
+/* the scrollbar's space stays reserved, so pausing never shifts the page sideways */
+html { scrollbar-gutter: stable; }
+/* phones: stop the flick momentum during a pause (overlay scrollbars, so nothing shifts) */
+@media (pointer: coarse) { html.hold { overflow: hidden; } }
 .layer .hgrid { transform: translateY(calc(var(--h, 0) * -14%)); opacity: calc(1 - var(--h, 0) * .7); }
 .final .selbox { opacity: 0; transform: scale(1.06); transition: opacity .4s, transform .6s var(--ease); }
 .stage.done .final .selbox { opacity: 1; transform: none; }
