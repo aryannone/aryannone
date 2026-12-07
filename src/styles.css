@@ -30,7 +30,10 @@ p { text-wrap: pretty; }
 
 /* ---------- top bar, like a design tool ---------- */
 .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; gap: 16px; padding-top: calc(env(safe-area-inset-top, 0px) + 10px); padding-bottom: 10px; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid #ececea; }
-.mark { font: 900 15px Archivo, sans-serif; font-stretch: 125%; background: var(--ink); color: #fff; padding: 6px 8px; border-radius: 6px; text-decoration: none; }
+.mark { display: inline-flex; align-items: center; gap: 9px; font: 800 17px Archivo, sans-serif; font-stretch: 112%; letter-spacing: -.01em; color: var(--ink); text-decoration: none; }
+.mark-a { width: 22px; height: auto; flex: none; overflow: visible; transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.mark-a path { stroke: var(--ink); stroke-width: 7; stroke-linejoin: round; }
+.mark:hover .mark-a { transform: translateY(-2px) rotate(-6deg); }
 .file { font-size: 13px; color: var(--mute); }
 .nav { margin-left: auto; display: flex; gap: 18px; font-size: 14px; font-weight: 500; }
 .cv-btn { min-height: 38px; padding: 0 16px; border: 0; border-radius: 10px; background: var(--ink); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s; }

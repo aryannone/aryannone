@@ -160,8 +160,10 @@ export function renderPage() {
   </div>
   <a class="skip" href="#main">Skip to content</a>
   <header class="bar pad">
-    <a class="mark" href="#top" aria-label="${esc(p.name)}, back to top">${esc(p.initials)}</a>
-    <span class="file">aryan-portfolio.fig</span>
+    <a class="mark" href="#top" aria-label="${esc(p.name)} (aryannone), back to top">
+      <svg class="mark-a" viewBox="-6 -6 112 128" aria-hidden="true"><path class="ld-body" d="M50 4 L94 112 L50 84 L6 112 Z"/><path d="M50 42 L60.5 61 L39.5 61 Z" fill="#fff"/></svg>
+      <span>aryannone</span>
+    </a>
     <nav class="nav" aria-label="Sections"><a href="#work">Work</a><a href="#journal">Experience</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
     <button class="cv-btn" type="button" data-cv-open aria-haspopup="dialog">Résumé</button>
   </header>
