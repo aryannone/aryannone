@@ -141,6 +141,16 @@ export const PV_MARK = `<svg class="pv-mark" viewBox="0 0 650 800" aria-hidden="
   </g>
 </svg>`;
 
+// a cut-out photo in a circle of the theme colour, head over the top edge, with little tags around it
+const circlePhoto = (src, alt, tags, attrs = 'loading="lazy"') => `
+  <div class="cframe cframe-anim ph">
+    <span class="cdisc"></span>
+    <svg class="cring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" pathLength="100"/></svg>
+    <div class="cimg"><img src="${esc(src)}" alt="${esc(alt)}" width="895" height="1100" ${attrs}></div>
+    <span class="cline" aria-hidden="true"></span>
+  </div>
+  <ul class="ctags" aria-hidden="true">${tags.map(([e, w], i) => `<li style="--i:${i}"><span><b>${e}</b>${esc(w)}</span></li>`).join('')}</ul>`;
+
 // one logo + name + tagline (used by the loading screen and the hero footer)
 const venture = (v, cls) => `
   <li class="${cls}" data-v="${v.id}">
@@ -186,9 +196,9 @@ export function renderPage() {
               <div class="hcta" data-b><span class="note" style="top:-26px;left:0">CTA · one clear next step</span><a class="btn" href="#work">See my work <span aria-hidden="true">↓</span></a></div>
             </div>
             <div class="pwrap" data-b>
-              <span class="note" style="top:-30px;left:0">photo.jpg · 4:5 · something real</span>
-              <div class="photo ph"><img src="${esc(p.photo)}" alt="${esc(p.photoAlt)}" width="800" height="967" fetchpriority="high"></div>
-              <div class="selbox" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Aryan.jpg · Final</b></div>
+              <span class="note" style="top:-30px;left:0">photo.png · circle frame · head out</span>
+              ${circlePhoto(p.photo, p.photoAlt, p.photoTags, 'fetchpriority="high"')}
+              <div class="selbox" aria-hidden="true"><i></i><i></i><i></i><i></i><b>Aryan.png · Final</b></div>
             </div>
           </div>
         </div>
@@ -253,6 +263,7 @@ export function renderPage() {
     </section>
 
     <section class="contact pad" id="contact" aria-label="Contact">
+      <div class="cpic">${circlePhoto(C.contactPhoto.src, C.contactPhoto.alt, C.contactPhoto.tags)}</div>
       <h2 class="disp">${t('Got an idea?')}<br><span class="acc">${t('Let’s figure it out.')}</span></h2>
       <div class="crow">
         <a class="btn" href="mailto:${esc(p.email)}" data-magnet>${esc(p.email)}</a>

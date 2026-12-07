@@ -84,7 +84,7 @@ export async function runLoader() {
       flashed = true;
       flash.style.left = `${(cx - 30).toFixed(1)}px`; // (left/top: its scale animation would scale a translate)
       flash.style.top = `${(cy - H / 2 + (55 / 128) * H - 30).toFixed(1)}px`;
-      flash.classList.add('go');
+      flash.classList.add('fire');
     }
     // the body gives a tiny nod when the triangle lands
     sq = raw > 0.55 && raw < 0.75 ? 0.035 * Math.sin(((raw - 0.55) / 0.2) * Math.PI) : 0;

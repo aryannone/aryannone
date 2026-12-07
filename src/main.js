@@ -85,8 +85,12 @@ function unlock() {
   swarm?.setAutoMerge(true);
   ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, skip, true));
 }
+// the hero photo's own animation (circle, then the photo rising into it) starts as the render line nears it
+const heroFrame = $('.cframe', finalLayer);
+const playHeroPhoto = () => heroFrame.classList.add('c-go');
 function finishBuild() {
   run++;
+  playHeroPhoto();
   timers.forEach(clearTimeout);
   timers = [];
   cancelAnimationFrame(raf);
@@ -108,6 +112,7 @@ function playBuild() {
   lenis?.stop();
   replayBtn.hidden = true;
   pieces.forEach((el) => el.classList.remove('built'));
+  heroFrame.classList.remove('c-go');
   p = 0;
   paintHero();
   const box = stage.getBoundingClientRect();
@@ -123,6 +128,8 @@ function playBuild() {
       const k = clamp((now - t0) / HERO.sweepDur);
       p = ease(k);
       paintHero();
+      // the photo's own animation starts as the render line reaches it
+      if (!heroFrame.classList.contains('c-go') && box.left + p * box.width > heroFrame.getBoundingClientRect().left) playHeroPhoto();
       if (k < 1) return (raf = requestAnimationFrame(step));
       swarm.setSweep(null);
       const ph = $('.pwrap', finalLayer).getBoundingClientRect();
@@ -144,9 +151,12 @@ const buildable = [
   ...$$('.jhead h2, .jhead p, .jhead .jbtns'),
   $('.apic'), $('.acopy h2'), ...$$('.acopy p'), $('.acopy .tags'),
   ...$$('.cols h3, .edu li, .kit > div'),
-  $('.contact h2'), ...$$('.crow > *'), $('.closing'),
+  $('.cpic'), $('.contact h2'), ...$$('.crow > *'), $('.closing'),
 ].filter(Boolean);
 buildable.forEach((el) => el.classList.add('bi'));
+
+// the contact photo plays the same circle animation once it is built
+$('.cpic')?.addEventListener('built', () => $('.cpic .cframe').classList.add('c-go'));
 
 const showNow = (el) => {
   if (el.classList.contains('built')) return;

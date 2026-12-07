@@ -12,8 +12,9 @@ export const profile = {
   status: 'Open to internships',
   // the strongest facts, shown under the tagline
   proof: ['Data Science at IIT Madras', 'COO at My Library App', 'Co-founded Mentor Bros'],
-  photo: '/img/aryan.jpg',
-  photoAlt: 'Aryan Kumar Singh in a blue shirt, a city lit up at dusk behind him',
+  photo: '/img/aryan-hero.webp',
+  photoAlt: 'Aryan Kumar Singh in an olive t-shirt, smiling slightly',
+  photoTags: [['📚', 'Learning'], ['💻', 'Building'], ['🌱', 'Growing'], ['🤝', 'Leading']],
   email: 'aryan.singh.ds28@gmail.com',
   socials: [
     { label: 'LinkedIn', url: 'https://www.linkedin.com/in/aryan-kr-singh-6a7978384' },
@@ -103,8 +104,8 @@ export const about = {
     'I enjoy turning an idea into something people can actually use more than coding for its own sake. I like taking on challenges, understanding the problem, and finding a way through.',
     'I’m adaptable, hardworking and always curious about what I can learn next. While I build my technical foundation, I’m just as interested in product, entrepreneurship, leadership and working with people.',
   ],
-  photo: '/img/aryan-mural.jpg',
-  photoAlt: 'Aryan standing in front of a colourful mural',
+  photo: '/img/aryan-about.jpg',
+  photoAlt: 'Aryan sitting cross-legged on a yellow chair in a colourful café',
   interests: ['Badminton', 'Cricket', 'Strategy games', 'Music', 'Travel', 'Learning new things'],
 };
 
@@ -195,3 +196,9 @@ export const resume = {
   pdf: '/Aryan-Kumar-Singh-Resume.pdf',
 };
 
+// Contact photo, in the same circle frame as the hero
+export const contactPhoto = {
+  src: '/img/aryan-contact.webp',
+  alt: 'Aryan smiling, sitting in a yellow café booth',
+  tags: [['☕', 'Coffee chats'], ['💬', 'Let’s talk'], ['🤝', 'Collaborate']],
+};
