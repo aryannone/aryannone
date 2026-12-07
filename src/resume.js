@@ -9,18 +9,30 @@ export function resumeHTML() {
   return `
   <article class="cv">
     <header class="cv-head">
-      <div>
-        <h2 class="cv-name">${esc(R.name)}</h2>
-        <p class="cv-title">${esc(R.title)}</p>
-      </div>
+      <h2 class="cv-name">${esc(R.name)}</h2>
+      <p class="cv-title">${esc(R.title)}</p>
       <ul class="cv-contact">
-        ${R.contact.map(([k, v, url]) => `<li><span>${esc(k)}</span><a href="${esc(url)}" target="_blank" rel="noopener">${esc(v)}</a></li>`).join('')}
+        ${R.contact.map(([k, v, url]) => `<li><span>${esc(k)}</span>${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(v)}</a>` : esc(v)}</li>`).join('')}
       </ul>
     </header>
-    <p class="cv-summary">${esc(R.summary)}</p>
 
     <section class="cv-sec">
-      <h3>Experience</h3>
+      <h3>About</h3>
+      <p>${esc(R.summary)}</p>
+    </section>
+
+    <section class="cv-sec">
+      <h3>Education</h3>
+      ${R.education.map(([what, where, grade, note]) => `
+        <div class="cv-item cv-tight">
+          <div class="cv-row"><b>${esc(what)}</b>${grade ? `<span class="cv-grade">${esc(grade)}</span>` : ''}</div>
+          <p class="cv-org">${esc(where)}</p>
+          ${note ? `<p>${esc(note)}</p>` : ''}
+        </div>`).join('')}
+    </section>
+
+    <section class="cv-sec">
+      <h3>Experience &amp; leadership</h3>
       ${R.experience.map((x) => `
         <div class="cv-item">
           <div class="cv-row"><b>${esc(x.role)}</b><span class="cv-when">${esc(x.when)}</span></div>
@@ -30,32 +42,23 @@ export function resumeHTML() {
     </section>
 
     <section class="cv-sec">
-      <h3>Projects</h3>
+      <h3>Selected projects</h3>
       ${R.projects.map((x) => `
         <div class="cv-item">
-          <div class="cv-row"><b>${esc(x.name)}</b><span class="cv-when">${esc(x.note)}</span></div>
-          <p>${esc(x.text)}</p>
+          <div class="cv-row"><b>${esc(x.name)}</b></div>
+          <p class="cv-org">${esc(x.note)}</p>
+          <ul>${x.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
         </div>`).join('')}
-    </section>
-
-    <section class="cv-sec">
-      <h3>Education</h3>
-      ${R.education.map(([school, what, when]) => `
-        <div class="cv-item cv-tight">
-          <div class="cv-row"><b>${esc(school)}</b><span class="cv-when">${esc(when)}</span></div>
-          <p class="cv-org">${esc(what)}</p>
-        </div>`).join('')}
-    </section>
-
-    <section class="cv-sec">
-      <h3>Leadership &amp; activities</h3>
-      <ul>${R.leadership.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
     </section>
 
     <section class="cv-sec">
       <h3>Skills</h3>
       <dl class="cv-skills">${R.skills.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-      <p class="cv-interests"><b>Interests:</b> ${esc(R.interests)}</p>
+    </section>
+
+    <section class="cv-sec">
+      <h3>Additional</h3>
+      <ul>${R.additional.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
     </section>
   </article>`;
 }
@@ -68,21 +71,22 @@ export const resumeCSS = `
 .cv-head { padding-bottom: 12px; border-bottom: 2px solid var(--cv-ink); }
 .cv-name { margin: 0; font: 900 26pt/1 Archivo, Inter, sans-serif; font-stretch: 125%; letter-spacing: -.02em; }
 .cv-title { margin: 6px 0 0; color: var(--cv-mute); font-weight: 500; }
+.cv .cv-contact { padding: 0; }
 .cv-contact { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 16px; font-size: 9pt; }
 .cv-contact span { color: var(--cv-mute); margin-right: 6px; }
-.cv-summary { margin: 12px 0 4px; }
 .cv-sec { margin-top: 14px; }
 .cv-sec h3 { margin: 0 0 6px; font: 800 9.5pt Inter, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--cv-acc); border-bottom: 1px solid var(--cv-line); padding-bottom: 4px; }
 .cv-item { margin-bottom: 8px; break-inside: avoid; }
 .cv-tight { margin-bottom: 5px; }
 .cv-row { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
 .cv-when { color: var(--cv-mute); font-size: 9pt; white-space: nowrap; }
+.cv-grade { font-weight: 700; white-space: nowrap; }
 .cv-org { margin: 0; color: var(--cv-mute); }
 .cv p { margin: 2px 0 0; }
 .cv ul { margin: 3px 0 0; padding-left: 16px; }
 .cv li { margin: 1px 0; }
 .cv-skills { margin: 0; display: grid; gap: 3px; }
-.cv-skills div { display: grid; grid-template-columns: 150px 1fr; gap: 10px; }
+.cv-skills div { display: grid; grid-template-columns: 190px 1fr; gap: 10px; }
 .cv-skills dt { font-weight: 600; }
 .cv-skills dd { margin: 0; }
 .cv-interests { margin-top: 6px !important; }

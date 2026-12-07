@@ -11,7 +11,7 @@ export const profile = {
   tagline: ['I learn things, build things, and ', 'figure things out.'],
   status: 'Open to internships',
   // the strongest facts, shown under the tagline
-  proof: ['Data Science at IIT Madras', 'COO at My Library App', '500+ students mentored'],
+  proof: ['Data Science at IIT Madras', 'COO at My Library App', 'Co-founded Mentor Bros'],
   photo: '/img/aryan.jpg',
   photoAlt: 'Aryan Kumar Singh in a blue shirt, a city lit up at dusk behind him',
   email: 'aryan.singh.ds28@gmail.com',
@@ -42,45 +42,45 @@ export const caseStudies = [
   {
     id: 'my-library-app',
     title: 'My Library App',
-    role: 'COO · Ongoing',
+    role: 'COO · Jul 2026 – present',
     link: { label: 'Visit mylibraryapp.in', url: 'https://mylibraryapp.in' },
     urls: ['register-2026.jpg', 'calls.log', 'seats', 'mylibraryapp.in'],
     steps: [
       { tab: 'Problem', h: 'Libraries still run on registers.', p: 'Study libraries track students, seats, fees and attendance on paper, scattered spreadsheets or software too complicated to use. Owners lose time, and money slips through.' },
-      { tab: 'Listening', h: 'So we picked up the phone.', p: 'I reach library owners through <b>cold calls and offline visits</b>, gather their feedback, and bring what they need back to the team. Real problems, in their own words.' },
+      { tab: 'Listening', h: 'So we picked up the phone.', p: 'I personally approached <b>6 libraries</b> through cold calls and offline visits to understand how they work and gather early feedback, then brought what they need back to the team.' },
       { tab: 'Decision', h: 'One place for the whole library.', p: 'Student records, seat management, payments and expenses, attendance and sign-in. <b>Try the seat map:</b> tap a seat to book or free it.' },
-      { tab: 'Where it is', h: 'Building it, with a team.', p: 'As COO I coordinate the management, tech, social media and data-extraction teams and help plan the product. I also designed the business card we hand out on visits.' },
+      { tab: 'Where it is', h: 'Building it, with a team.', p: 'As COO I coordinate a <b>10-member team</b> across management, tech, social media and outreach, and work with the founder on planning and feature priorities. The product is in pre-launch. I also designed our business card.' },
     ],
   },
   {
     id: 'ipl-auction',
     title: 'IPL Auction Showdown 1v1',
-    role: 'Concept & game design · Pitched',
-    link: null,
+    role: 'Concept & game design · Aug 2026',
+    link: { label: 'Play IPL Auction 1v1', url: 'https://ipl-auction-showdown.vercel.app' },
     urls: ['registrations.csv', 'rules.md', 'auction-room', 'ipl-auction-showdown'],
     steps: [
       { tab: 'Problem', h: '500+ registrations. 36 seats.', p: 'Our IPL Auction Showdown event had far more people than the finale could hold. Shortlisting needed to be fair, quick, and actually fun.' },
       { tab: 'Idea', h: 'Let them play for it.', p: 'A head-to-head auction: two players in a private room, five players on the block, a strategy phase, and <b>₹10 crore</b> each to build the strongest 5-player team.' },
       { tab: 'Play', h: 'Bid. Outsmart. Win.', p: 'The winner is decided by team points and budget left. <b>Try a round:</b> bid against the rival and see who gets the player.' },
-      { tab: 'Outcome', h: 'Pitched, not picked. Still hosted.', p: 'The game wasn’t approved for the event, but I tested it with friends and learned a lot. I went on to <b>host the live finale for the 36 finalists</b>.' },
+      { tab: 'Outcome', h: 'Not picked. Built anyway.', p: 'The game wasn’t picked for the event, so I built a working version and tested it with friends. I went on to <b>host the live finale for the 36 finalists</b>.' },
     ],
   },
 ];
 
 export const numbers = [
-  { n: 500, suffix: '+', label: 'JEE students mentored with Mentor Bros' },
-  { n: 20, suffix: '+', label: 'joined the paid mentorship programme' },
+  { n: 500, suffix: '+', label: 'students in the Mentor Bros community' },
+  { n: 10, suffix: '', label: 'people on the My Library App team I coordinate' },
   { n: 36, suffix: '', label: 'finalists hosted at the IPL Auction Showdown finale' },
   { n: 3, suffix: 'rd', label: 'prize on stage at Kashiyatra ’26, IIT BHU' },
 ];
 
 // Builder's journal: drag-to-scroll strip. photo: '' shows a labelled placeholder.
 export const journal = [
-  { title: 'Mentor Bros', when: '2025 · Co-founder', text: 'A JEE mentorship initiative with two friends. 500+ students, free sessions almost every Sunday, 20+ in paid mentorship. I designed the logo, tagline and socials.', photo: '/img/mentorbros-banner.jpg', alt: 'Mentor Bros banner: Have a bro at your each step towards success', fit: 'contain', bg: '#0b0b0b' },
+  { title: 'Mentor Bros', when: 'Jul 2025 – Mar 2026 · Co-founder', text: 'A JEE mentorship initiative with two friends: a 500+ student community, free sessions averaging 35+ attendees and 20+ paid students. I mentored 15 students myself and designed the logo, tagline and socials.', photo: '/img/mentorbros-banner.jpg', alt: 'Mentor Bros banner: Have a bro at your each step towards success', fit: 'contain', bg: '#0b0b0b' },
   { title: 'Kashiyatra ’26 · 3rd prize', when: 'IIT BHU · Aayam', text: 'Stage play with Aayam at IIT BHU’s cultural festival.', photo: '', placeholder: 'Kashiyatra photo + certificate' },
   { title: 'IPL Auction Showdown', when: 'Host', text: 'Hosted the live finale for 36 finalists. PR, participant engagement, live auction memes, team coordination.', photo: '', placeholder: 'Finale photo' },
   { title: 'MLA business card', when: 'Design', text: 'Designed the card we hand to library owners on offline visits.', photo: '/img/mla-card.jpg', alt: 'My Library App business card held up in front of its Instagram page' },
-  { title: 'Sportify', when: '2025–26 & 2026–27 · Core team', text: 'Planning, coordination and sports events for the community.', photo: '', placeholder: '' },
+  { title: 'Sportify', when: 'Nov 2025 – present · Core team', text: 'Sports event operations, team leadership, hosting, community management and PR.', photo: '', placeholder: '' },
   { title: 'Events I helped run', when: 'Volunteer & support', text: 'Margazhi ’26 (volunteering & coordination), MindMuse, Savan ’26, Traitors, Sports Trivia.', photo: '', placeholder: 'Event photos' },
   { title: 'School stage', when: 'Host & organiser', text: 'Organised and hosted the 11th-standard farewell and a boys’ dance performance.', photo: '', placeholder: '' },
 ];
@@ -98,8 +98,8 @@ export const about = {
 
 export const education = [
   { school: 'Indian Institute of Technology Madras', detail: 'BS in Data Science and Applications · Foundation level', years: 'Sep 2025 – Sep 2029' },
-  { school: 'Little Scholars Academy', detail: 'Class 12 · CBSE', years: '2024' },
-  { school: 'Netaji Defence Academy', detail: 'Class 10 · CBSE', years: '2022' },
+  { school: 'Little Scholars Academy', detail: 'Class 12 · CBSE · 67%', years: '2024' },
+  { school: 'Netaji Defence Academy', detail: 'Class 10 · CBSE · 85%', years: '2022' },
 ];
 
 // Honest levels: what I can do today, not wishful percentages.
@@ -118,65 +118,68 @@ export const closing = 'Thanks for exploring. I’m still learning, building, an
 // ---------------------------------------------------------------------
 export const resume = {
   name: 'Aryan Kumar Singh',
-  title: 'Data Science Student · Aspiring Developer · Product Enthusiast',
+  title: 'Product & Operations · Startup Enthusiast · BS Data Science, IIT Madras',
   contact: [
     ['Email', 'aryan.singh.ds28@gmail.com', 'mailto:aryan.singh.ds28@gmail.com'],
-    ['Portfolio', 'aryannone.vercel.app', 'https://aryannone.vercel.app'],
-    ['LinkedIn', 'linkedin.com/in/aryan-kr-singh-6a7978384', 'https://www.linkedin.com/in/aryan-kr-singh-6a7978384'],
     ['GitHub', 'github.com/aryannone', 'https://github.com/aryannone'],
+    ['Location', 'Gorakhpur, Uttar Pradesh', ''],
+    ['Portfolio', 'aryannone.vercel.app', 'https://aryannone.vercel.app'],
   ],
   summary:
-    'IIT Madras BS student in Data Science and Applications who learns by building. I explore software development, product building and entrepreneurship through hands-on projects, and I enjoy turning ideas into things people can actually use, working with teams, hosting events and mentoring.',
+    'IIT Madras BS Data Science student interested in product operations and early-stage startups. Experienced in coordinating teams, gathering user feedback, planning product features and turning ideas into AI-assisted prototypes. Strong in communication, ownership and execution.',
+  education: [
+    ['BS in Data Science and Applications', 'Indian Institute of Technology Madras · Foundation level · CGPA: 7.4', '', 'Relevant foundation: Python basics, data science concepts and analytical problem-solving.'],
+    ['Intermediate (Class 12)', 'Little Scholars Academy · CBSE', '67%'],
+    ['Matriculate (Class 10)', 'Netaji Defence Academy · CBSE', '85%'],
+  ],
   experience: [
     {
-      role: 'Chief Operating Officer (COO)', org: 'My Library App', when: '2026 – Present',
+      role: 'Chief Operating Officer', org: 'My Library App · mylibraryapp.in', when: 'Jul 2026 – Present',
       points: [
-        'Coordinate the management, tech, social media and data-extraction teams for a library-management product.',
-        'Take part in product planning and decisions on student data, seat management, payments and attendance.',
-        'Reach library owners through offline outreach and cold calls, gather feedback and turn it into improvement areas for the team.',
-        'Designed the business card used on offline visits.',
+        'Coordinate a 10-member team across management, technical, social media and outreach functions; assign tasks and track progress.',
+        'Work with the founder on operational decisions, product planning and feature prioritisation; communicate requirements to the technical team.',
+        'Personally approached 6 libraries to understand workflows and gather early feedback. Product is in development/pre-launch.',
       ],
     },
     {
-      role: 'Co-founder', org: 'Mentor Bros · JEE mentorship initiative', when: '2025 · 6 months',
+      role: 'Co-founder', org: 'Mentor Bros', when: 'Jul 2025 – Mar 2026',
       points: [
-        'Started the initiative with two other core members; designed the logo, tagline and social media presence.',
-        'Organised free Google Meet sessions almost every Sunday, averaging 35+ viewers, and mentored students one to one.',
-        'Grew the community to 500+ students, with 20+ enrolled in the paid mentorship programme.',
+        'Co-founded a student-led JEE mentorship initiative with two other core members; personally mentored 15 students (6 paid, 9 free).',
+        'The programme served 20+ paid students across the founding team; organised free online sessions averaging 35+ attendees.',
+        'Contributed to mentor allocation, session planning, branding, social media and team coordination.',
       ],
     },
     {
-      role: 'Core Team Member', org: 'Sportify', when: '2025–26 & 2026–27',
-      points: ['Plan and coordinate sports-related activities and events for the community.'],
+      role: 'Core Team Member', org: 'Sportify', when: 'Nov 2025 – Present',
+      points: ['Contribute to sports event operations, team leadership, hosting, community management and public relations.'],
     },
   ],
   projects: [
     {
-      name: 'Portfolio-Verse', note: 'Live · portfolio-verse-tau.vercel.app',
-      text: 'A free tool that helps students and first-job seekers make a portfolio in minutes: fill in details, pick a template, publish with your own link or download the HTML. Found the problem, shaped the product and UX, and built it with AI-assisted development.',
+      name: 'Portfolio Verse — Portfolio Builder', note: 'Oct 2026 – Present · portfolio-verse-tau.vercel.app',
+      points: [
+        'Identified the portfolio-creation challenge for students and beginners; independently shaped the product concept, user experience, features and workflows.',
+        'Used AI-assisted development to build a live, editable portfolio-template experience with HTML export; continuing to improve the product.',
+      ],
     },
     {
-      name: 'IPL Auction Showdown 1v1', note: 'Concept · pitched',
-      text: 'A head-to-head cricket auction game (₹10 crore budget, 5-player teams) designed as a qualifier to shortlist 36 finalists from 500+ registrations. Shaped the concept, auction rules and UX, and playtested it with friends.',
+      name: 'IPL Auction 1v1 — Strategy Game', note: 'Aug 2026 – Present · ipl-auction-showdown.vercel.app',
+      points: [
+        'Independently conceptualised and designed a two-player IPL auction game, defining gameplay, auction mechanics, scoring logic and user flows.',
+        'Used AI-assisted development to build a working version and tested it with friends.',
+      ],
     },
   ],
-  education: [
-    ['Indian Institute of Technology Madras', 'BS in Data Science and Applications · Foundation level', 'Sep 2025 – Sep 2029 (expected)'],
-    ['Little Scholars Academy', 'Class 12 · CBSE', '2024'],
-    ['Netaji Defence Academy', 'Class 10 · CBSE', '2022'],
-  ],
-  leadership: [
-    'Host, IPL Auction Showdown: hosted the live finale for 36 finalists shortlisted from 500+ registrations; handled PR, participant engagement and live auction memes.',
-    'Aayam, Kashiyatra ’26 (IIT BHU): 3rd prize in the stage play.',
-    'Volunteering and event support: Margazhi ’26 (volunteering and coordination), MindMuse, Savan ’26, Traitors, Sports Trivia.',
-    'School: organised and hosted the Class 11 farewell and a boys’ dance performance.',
-  ],
   skills: [
-    ['Programming', 'Python (comfortable with the basics), JavaScript (practising), HTML and CSS'],
-    ['Building', 'AI-assisted development, rapid prototyping, turning ideas into working concepts'],
-    ['Product & operations', 'Product planning, problem identification, team coordination, task and workflow management, user feedback and outreach'],
-    ['Communication', 'Public speaking and hosting, mentoring, event coordination, community engagement'],
+    ['Product & Operations', 'Product planning, feature prioritisation, user outreach, task coordination, workflow management'],
+    ['Leadership & Communication', 'Team coordination, mentoring, public speaking, hosting, community engagement'],
+    ['Technical', 'Python (basics), HTML, CSS and JavaScript (some practice), AI-assisted prototyping'],
   ],
-  interests: 'Badminton, cricket, strategy games, music, travel',
+  additional: [
+    'IIT BHU Kashiyatra ’26 stage-play team — 3rd prize.',
+    'Event volunteering and engagement: IPL Auction Showdown, MindMuse, Traitors and Sports Trivia.',
+  ],
+  // Aryan's own PDF, served as the download
   pdf: '/Aryan-Kumar-Singh-Resume.pdf',
 };
+

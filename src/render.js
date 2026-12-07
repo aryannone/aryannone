@@ -137,7 +137,7 @@ export function renderPage() {
         <div class="layer final" data-final>
           <div class="hgrid pad">
             <div class="hcopy">
-              <p class="open" data-b><span class="open-dot" aria-hidden="true"></span>${t(esc(p.status))}</p>
+              <p class="hstatus" data-b><span class="hstatus-dot" aria-hidden="true"></span>${t(esc(p.status))}</p>
               <p class="hi" data-b>${t('Hi, I’m')}</p>
               <h1 class="disp" data-b><span class="note" style="top:-26px;right:0">H1 · my name, loud</span>${t(esc(p.name))}</h1>
               <p class="line" data-b><span class="note" style="top:-26px;left:0">Tagline · one line, says who I am</span>${t(`${esc(p.tagline[0])}<em>${esc(p.tagline[1])}</em>`)}</p>

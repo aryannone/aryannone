@@ -17,7 +17,7 @@ const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 
 // What kind of piece is this? Decides how a cursor builds it.
 export function kindOf(el) {
-  if (el.matches('.chip, .btn, button, .tags, .jbtns, .rail, .crow > *, .facts, .open, .hcta')) return 'click';
+  if (el.matches('.chip, .btn, button, .tags, .jbtns, .rail, .crow > *, .facts, .hstatus, .hcta')) return 'click';
   const r = el.getBoundingClientRect();
   if (el.querySelector('img') || el.matches('.frame, .photo, .pwrap, .apic, .jcard, .num') || r.height > 260) return 'box';
   return 'text';
