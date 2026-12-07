@@ -433,6 +433,18 @@ html.loading { overflow: hidden; }
 .ld-tri { fill: #fff; opacity: 0; }
 .ld-tri.on { opacity: 1; }
 .ld-m.emit .ld-tri { fill: var(--acc-ink); transition: fill .15s; }
+.ld-shadow { position: absolute; left: 0; top: 0; height: 12px; border-radius: 50%; background: radial-gradient(closest-side, rgba(90, 10, 45, .32), transparent); opacity: 0; transform-origin: 50% 50%; }
+.ld-flash { position: absolute; left: 0; top: 0; width: 60px; height: 60px; border-radius: 50%; border: 2px solid var(--acc); opacity: 0; pointer-events: none; }
+.ld-flash.go { animation: ld-flash .55s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes ld-flash { from { opacity: .9; scale: .2; } to { opacity: 0; scale: 1.5; } }
+.ld-name { position: absolute; left: 0; top: 0; z-index: 3; font: 800 clamp(34px, 4.4vw, 54px)/1 Archivo, sans-serif; font-stretch: 112%; letter-spacing: -.01em; color: var(--ink); white-space: nowrap; transform-origin: 0 0; opacity: 0; }
+.ld-name.on { opacity: 1; }
+.ld-name.typing::after { content: ""; display: inline-block; width: .07em; height: .9em; margin-left: .06em; vertical-align: -.08em; background: var(--acc); animation: ld-caret .7s steps(1) infinite; }
+@keyframes ld-caret { 50% { opacity: 0; } }
+.ld-cap { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 14px; font: 600 clamp(12px, 1.1vw, 15px) Inter, sans-serif; letter-spacing: .12em; text-transform: uppercase; color: var(--mute); opacity: 0; transform: translateY(8px); transition: opacity .5s, transform .5s; }
+.ld-cap::before, .ld-cap::after { content: ""; width: clamp(24px, 6vw, 80px); height: 1px; background: var(--line); }
+.ld-cap.on { opacity: 1; transform: none; }
+html.loading:not(.landed-brand) .bar .mark { visibility: hidden; }
 .ld-items { list-style: none; margin: 0; padding: 0; }
 .ld { position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 50% 50%; will-change: transform, opacity; }
 .ld:not(.out) { visibility: hidden; }

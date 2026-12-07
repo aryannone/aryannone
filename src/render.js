@@ -156,6 +156,10 @@ export function renderPage() {
       <path class="ld-body" d="M50 4 L94 112 L50 84 L6 112 Z"/>
       <path class="ld-tri" d="M50 42 L60.5 61 L39.5 61 Z"/>
     </svg>
+    <span class="ld-shadow"></span>
+    <span class="ld-flash"></span>
+    <span class="ld-name"></span>
+    <p class="ld-cap">Things I’ve built so far</p>
     <ul class="ld-items">${C.ventures.map((v) => venture(v, 'ld')).join('')}</ul>
   </div>
   <a class="skip" href="#main">Skip to content</a>
