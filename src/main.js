@@ -139,7 +139,7 @@ replayBtn.addEventListener('click', () => {
 // ---------- every later piece is built the moment it scrolls into view ----------
 const buildable = [
   ...$('.work-intro').children,
-  ...$$('.cs').flatMap((cs) => [...$$('.cs-intro > *', cs), $('.rail', cs), $('.frame', cs)]),
+  ...$$('.cs').flatMap((cs) => [...$$('.cs-intro > *', cs), $('.rail', cs), $('.frame', cs), $('.cs-learn', cs), $('.cs-next', cs)]),
   ...$$('.jhead h2, .jhead p, .jhead .jbtns'),
   $('.apic'), $('.acopy h2'), ...$$('.acopy p'), $('.acopy .tags'),
   ...$$('.cols h3, .edu li, .kit > div'),
@@ -177,6 +177,54 @@ setInterval(() => {
   }
 }, 700);
 if (still) buildable.forEach(showNow);
+
+// ---------- first scroll: each section waits for the team to finish building it ----------
+// Trying to scroll during the wait makes the cursors hurry, so nobody is stuck.
+let holding = false, navigating = 0;
+// each pause starts when the section's heading reaches about the middle of the screen
+const holdTargets = [$('.work-intro h2'), ...$$('.cs-intro h3'), $('.jhead h2'), $('.acopy h2'), $('.cols h3'), $('.contact h2')].filter(Boolean);
+const sectionOf = (t) => t.closest('.cs, .work-intro, .jhead, .agrid, .cols, .contact') || t;
+const piecesIn = (t) => buildable.filter((el) => sectionOf(t).contains(el) || t.contains(el));
+const visibleUnbuilt = (t) => piecesIn(t).filter((el) => {
+  const r = el.getBoundingClientRect();
+  return !el.classList.contains('built') && r.top < innerHeight && r.bottom > 0;
+});
+const hurry = (e) => {
+  if (!holding) return;
+  if (e.type === 'keydown' && !['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'End', 'Home'].includes(e.key)) return;
+  swarm?.hurry();
+};
+const blockTouch = (e) => holding && e.cancelable && e.preventDefault();
+['wheel', 'keydown', 'touchstart'].forEach((ev) => addEventListener(ev, hurry, { passive: true }));
+addEventListener('touchmove', blockTouch, { passive: false });
+function hold(t) {
+  const waiting = visibleUnbuilt(t);
+  if (!waiting.length) return;
+  holding = true;
+  lenis?.stop();
+  root.classList.add('hold');
+  queueBuild(waiting);
+  const t0 = performance.now();
+  const check = () => {
+    const left = visibleUnbuilt(t).length;
+    if (left && performance.now() - t0 < 3600) return setTimeout(check, 80);
+    holding = false;
+    root.classList.remove('hold');
+    if (!root.classList.contains('cv-open')) lenis?.start();
+  };
+  setTimeout(check, 120);
+}
+// links that glide somewhere (See my work, dock, Next) pass sections without stopping
+document.addEventListener('click', (e) => {
+  if (e.target.closest('a[href^="#"], [data-goto], [data-jskip]')) navigating = performance.now();
+}, true);
+const holdIO = new IntersectionObserver((entries) => entries.forEach((en) => {
+  if (!en.isIntersecting || building || holding || sketch || !swarm) return;
+  if (performance.now() - navigating < 2200) return;
+  holdIO.unobserve(en.target);
+  hold(en.target);
+}), { rootMargin: '0px 0px -45% 0px' });
+if (!still) holdTargets.forEach((t) => holdIO.observe(t));
 
 playBuild();
 
@@ -489,7 +537,7 @@ paintSeats();
 
 // ---------- numbers count up when they come into view ----------
 // ---------- Builder's journal scene ----------
-createJournal({ swarm, still, lenis, scrollToY: (y) => (lenis ? lenis.scrollTo(y) : scrollTo(0, y)) });
+createJournal({ swarm, still, lenis, scrollToY: (y, now) => (lenis ? lenis.scrollTo(y, { immediate: !!now, force: true }) : scrollTo(0, y)) });
 
 // count up at the moment each number gets drawn
 $$('[data-count]').forEach((el) => {

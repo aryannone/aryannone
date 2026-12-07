@@ -92,7 +92,7 @@ const screens = {
 const stat = (x) =>
   `<div class="stat">${x.text ? `<b>${esc(x.text)}</b>` : `<b data-count="${x.n}" data-suffix="${esc(x.suffix || '')}" aria-hidden="true">0${esc(x.suffix || '')}</b><span class="sr-only">${x.n}${esc(x.suffix || '')}</span>`}<span>${esc(x.label)}</span></div>`;
 
-function caseStudy(cs, n) {
+function caseStudy(cs, n, next) {
   const sc = screens[cs.id];
   return `
   <section class="cs" id="${cs.id}" aria-labelledby="${cs.id}-title">
@@ -102,6 +102,7 @@ function caseStudy(cs, n) {
           <p class="cs-num">${t(`Case study ${n}`)}</p>
           <h3 class="disp" id="${cs.id}-title">${t(esc(cs.title))}</h3>
           <p class="cs-role">${t(esc(cs.role))}</p>
+          ${cs.facts ? `<dl class="cs-facts">${cs.facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${t(esc(v))}</dd></div>`).join('')}</dl>` : ''}
           ${cs.stats ? `<div class="cs-stats">${cs.stats.map(stat).join('')}</div>` : ''}
         </header>
         ${cs.steps.map((s, i) => `
@@ -111,6 +112,8 @@ function caseStudy(cs, n) {
             <p>${t(s.p)}</p>
             ${i === cs.steps.length - 1 && cs.link ? `<a class="go" href="${esc(cs.link.url)}" target="_blank" rel="noopener">${esc(cs.link.label)} ${ARROW}</a>` : ''}
           </article>`).join('')}
+        ${cs.learned ? `<aside class="cs-learn"><p class="cs-learn-k">What I learned</p><p class="cs-learn-q">${t(esc(cs.learned))}</p></aside>` : ''}
+        <a class="cs-next" href="#${esc(next.id)}">Next: ${esc(next.title)} <span aria-hidden="true">→</span></a>
       </div>
       <div class="cs-stick">
         <div class="cs-stick-in">
@@ -168,7 +171,7 @@ export function renderPage() {
 
     <div id="work">
       <div class="work-intro pad"><h2 class="disp">${t('Things I’ve built')}</h2><p>${t('Three products, three stories. Each one has something to try.')}</p></div>
-      ${C.caseStudies.map((cs, i) => caseStudy(cs, i + 1)).join('')}
+      ${C.caseStudies.map((cs, i, all) => caseStudy(cs, i + 1, all[i + 1] || { id: 'journal', title: 'Builder’s journal' })).join('')}
     </div>
 
     <section class="journal" id="journal" aria-label="Builder's journal">

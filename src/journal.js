@@ -25,7 +25,7 @@ export function createJournal({ swarm, still, lenis, scrollToY }) {
   const N = cards.length;
   const tilt = cards.map((c) => parseFloat(getComputedStyle(c).getPropertyValue('--r')) || 0);
   let on = false, nat = [], cx = 0, cy = 0, R = 0, RY = 0, base = 1, spotScale = 1, W = 0;
-  let lastFront = -1, lastP = -1;
+  let lastFront = -1, lastP = -1, done = false;
   const seen = new Set();
 
   // make sure every card's number has counted up (after a skip, or with reduced motion)
@@ -38,7 +38,7 @@ export function createJournal({ swarm, still, lenis, scrollToY }) {
   }
 
   function layout() {
-    on = !still;
+    on = !still && !done;
     sec.classList.toggle('orbit', on);
     if (!on) {
       sec.style.height = '';
@@ -83,12 +83,7 @@ export function createJournal({ swarm, still, lenis, scrollToY }) {
     lastP = p;
     const live = p < 0.999;
     sec.classList.toggle('jlive', live && r.top < innerHeight * 0.5 && r.bottom > innerHeight * 0.5);
-    if (!live) {
-      cards.forEach((c) => { c.style.transform = ''; c.style.zIndex = ''; c.style.opacity = ''; c.style.setProperty('--tx', 1); });
-      sec.classList.add('settled');
-      showAll();
-      return;
-    }
+    if (!live) return finish();
     sec.classList.remove('settled');
 
     // where the spotlight is: 0 .. N (card k is in front while pos is in [k, k+1))
@@ -138,9 +133,25 @@ export function createJournal({ swarm, still, lenis, scrollToY }) {
     }
   }
 
+  // The scene plays once. After it ends the journal becomes the normal swipeable
+  // row for good, and gives back its extra scroll height without moving the view.
+  function finish() {
+    if (done) return;
+    done = true;
+    cards.forEach((c) => { c.style.transform = ''; c.style.zIndex = ''; c.style.opacity = ''; c.style.setProperty('--tx', 1); });
+    showAll();
+    const before = sec.offsetHeight, y = scrollY;
+    on = false;
+    sec.classList.remove('orbit', 'jlive');
+    sec.classList.add('settled');
+    sec.style.height = '';
+    const lost = before - sec.offsetHeight;
+    if (lost > 0) scrollToY(Math.max(0, y - lost), true);
+  }
+
   skip.addEventListener('click', () => {
-    const top = sec.getBoundingClientRect().top + scrollY;
-    scrollToY(top + sec.offsetHeight - innerHeight + 2);
+    finish();
+    scrollToY(sec.getBoundingClientRect().top + scrollY - 40);
   });
   const onScroll = () => requestAnimationFrame(paint);
   addEventListener('scroll', onScroll, { passive: true });

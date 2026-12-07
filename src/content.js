@@ -28,6 +28,8 @@ export const manifesto = "I don't wait to know everything. I start, learn on the
 export const caseStudies = [
   {
     id: 'portfolio-verse',
+    facts: [['Role', 'Founder · product & UX'], ['Team', 'Solo'], ['Timeline', 'Oct 2026 – now'], ['Tools', 'AI-assisted development, HTML/CSS/JS'], ['Status', 'Live · free beta']],
+    learned: 'Beginners don’t need more options, they need fewer. Every feature I cut made the first ten minutes easier, and that’s the part that decides whether someone finishes their portfolio.',
     stats: [{ text: 'Live', label: 'free in beta, with HTML export' }],
     title: 'Portfolio-Verse',
     role: 'Founder · Product & UX',
@@ -42,6 +44,8 @@ export const caseStudies = [
   },
   {
     id: 'my-library-app',
+    facts: [['Role', 'COO'], ['Team', '10 people'], ['Timeline', 'Jul 2026 – now'], ['Focus', 'Operations, outreach, product planning'], ['Status', 'Pre-launch']],
+    learned: 'Real problems sound different from the ones you imagine at a desk. Talking to 6 library owners taught me to ask how they work today before suggesting anything new. And running a 10-person team taught me that clear weekly priorities matter more than long plans.',
     stats: [{ n: 10, label: 'people on the team I coordinate' }, { n: 6, label: 'libraries I approached for feedback' }],
     title: 'My Library App',
     role: 'COO · Jul 2026 – present',
@@ -56,6 +60,8 @@ export const caseStudies = [
   },
   {
     id: 'ipl-auction',
+    facts: [['Role', 'Concept & game design'], ['Team', 'Solo'], ['Timeline', 'Aug 2026 – now'], ['Tools', 'AI-assisted development'], ['Status', 'Working version · playtested']],
+    learned: 'An idea can be good and still be the wrong fit for an event. Building it anyway taught me game balance (budget vs. points), and that watching friends play shows problems a rule sheet never will.',
     stats: [{ n: 500, suffix: '+', label: 'registrations' }, { n: 36, label: 'finalists, and I hosted the finale' }],
     title: 'IPL Auction Showdown 1v1',
     role: 'Concept & game design · Aug 2026',

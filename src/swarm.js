@@ -209,6 +209,18 @@ export function createSwarm(count = 10) {
       wake();
     },
     setSweep(s) { sweep = s; wake(); },
+    // finish everything in progress quickly (the visitor is trying to scroll on)
+    hurry() {
+      const now = performance.now();
+      jobs.forEach((j) => { j.start = Math.min(j.start, now); j.dur = Math.min(j.dur, 160); j.deadline = Math.min(j.deadline, now + 120); });
+      agents.forEach((a) => {
+        const job = a.task?.job;
+        if (!job) return;
+        job.dur = Math.min(job.dur, 160);
+        if (!a.task.go) a.task.go = now;
+      });
+      wake();
+    },
     // two cursors stay with an element for a while (journal spotlight)
     attend(el, ms = 1200) {
       if (merged && !merging) api.split();
