@@ -698,3 +698,38 @@ p, li { text-wrap: pretty; }
 @media (prefers-reduced-motion: reduce) {
   .cframe-anim .cring circle, .cframe-anim .cdisc, .cframe-anim .cimg, .cframe-anim + .ctags span { animation: none !important; stroke-dashoffset: 0; transform: none; opacity: 1; clip-path: none; }
 }
+
+/* =====================================================================
+   Contact: one type scale and rhythm for every screen
+   ===================================================================== */
+.contact { padding-block: var(--sp-section) clamp(40px, 6vw, 72px); row-gap: 0; }
+.contact h2 { margin: 0 0 clamp(24px, 3vw, 40px); font-size: clamp(40px, 9.6vw, 64px); line-height: .98; letter-spacing: -.02em; }
+.contact h2 > span { display: block; text-wrap: balance; }
+.crow { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 clamp(28px, 3.4vw, 44px); }
+.crow .btn { min-height: 48px; padding: 0 18px; font-size: 15px; }
+.crow .c-mail { padding: 0 22px; }
+.crow-br { display: none; }
+.closing { margin: 0; padding-top: clamp(20px, 2.4vw, 28px); border-top: 1px solid var(--line); max-width: 52ch; font-size: var(--fs-body); line-height: 1.6; color: var(--mute); }
+
+/* wide screens: text on the left, photo on the right, heading sized to its column */
+@media (min-width: 1100px) {
+  .contact { grid-template-columns: minmax(0, 1fr) minmax(0, clamp(280px, 24vw, 340px)); column-gap: clamp(56px, 7vw, 120px); }
+  .contact h2 { font-size: clamp(56px, 5.6vw, 96px); }
+}
+/* tablets and phones: photo on top, everything stacked */
+@media (max-width: 1099px) {
+  .contact { display: block; }
+  .cpic { width: clamp(220px, 40vw, 300px); margin: 8px auto clamp(40px, 6vw, 56px); }
+  .contact h2 { font-size: clamp(40px, 8.4vw, 80px); }
+  /* tablets: email + copy on one row, the three profiles on the next */
+  .crow-br { display: block; flex-basis: 100%; height: 0; margin-top: -10px; }
+}
+/* phones: the email button takes the full row, the other four sit in an even 2 × 2 grid */
+@media (max-width: 599px) {
+  .contact { padding-top: clamp(48px, 12vw, 64px); }
+  .cpic { width: min(62vw, 250px); }
+  .crow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .crow .btn { justify-content: center; padding: 0 12px; font-size: 14.5px; }
+  .crow .c-mail { grid-column: 1 / -1; }
+  .crow-br { display: none; }
+}

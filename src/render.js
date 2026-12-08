@@ -264,10 +264,11 @@ export function renderPage() {
 
     <section class="contact pad" id="contact" aria-label="Contact">
       <div class="cpic">${circlePhoto(C.contactPhoto.src, C.contactPhoto.alt, C.contactPhoto.tags)}</div>
-      <h2 class="disp">${t('Got an idea?')}<br><span class="acc">${t('Let’s figure it out.')}</span></h2>
+      <h2 class="disp"><span class="c-l1">${t('Got an idea?')}</span> <span class="acc c-l2">${t('Let’s figure it out.')}</span></h2>
       <div class="crow">
-        <a class="btn" href="mailto:${esc(p.email)}" data-magnet>${esc(p.email)}</a>
+        <a class="btn c-mail" href="mailto:${esc(p.email)}" data-magnet>${esc(p.email)}</a>
         <button class="btn ghost" type="button" data-copy aria-label="Copy email address">Copy email</button>
+        <span class="crow-br" aria-hidden="true"></span>
         ${p.socials.map((s) => `<a class="btn ghost" href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)} ${ARROW}</a>`).join('')}
       </div>
       <p class="closing">${t(esc(C.closing))}</p>
