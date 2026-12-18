@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#111111"/>
+  <!-- menu card / phone screen -->
+  <rect x="322" y="150" width="380" height="540" rx="56" fill="none" stroke="#FFFFFF" stroke-width="22"/>
+  <line x1="472" y1="198" x2="552" y2="198" stroke="#FFFFFF" stroke-width="14" stroke-linecap="round"/>
+  <!-- M: two sides meeting in the middle -->
+  <path d="M402 600 L402 330 L512 470 L622 330 L622 600" fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- side nodes: restaurant (left) and customer (right) -->
+  <circle cx="402" cy="318" r="24" fill="#FFFFFF"/>
+  <circle cx="622" cy="318" r="24" fill="#FFFFFF"/>
+  <circle cx="402" cy="612" r="18" fill="#FFFFFF"/>
+  <circle cx="622" cy="612" r="18" fill="#FFFFFF"/>
+  <!-- orange: the point where they connect -->
+  <circle cx="512" cy="482" r="34" fill="#F26522"/>
+  <text x="512" y="840" text-anchor="middle" font-family="Poppins, Helvetica, Arial, sans-serif" font-size="110" font-weight="700" fill="#FFFFFF">My <tspan fill="#F26522">Menu</tspan></text>
+</svg>
