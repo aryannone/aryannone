@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#111111"/>
+  <!-- chat bubble: the conversation between customer and restaurant -->
+  <path d="M382 170 H642 A70 70 0 0 1 712 240 V540 A70 70 0 0 1 642 610 H452 L362 680 L372 610 A70 70 0 0 1 312 540 V240 A70 70 0 0 1 382 170 Z" fill="#F26522"/>
+  <g stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- fork -->
+    <path d="M432 240 V300 A28 28 0 0 0 488 300 V240" stroke-width="16"/>
+    <line x1="460" y1="240" x2="460" y2="300" stroke-width="16"/>
+    <line x1="460" y1="326" x2="460" y2="420" stroke-width="20"/>
+    <!-- knife -->
+    <path d="M572 420 V240 C604 262 610 320 596 348 H572" stroke-width="18"/>
+    <!-- menu items -->
+    <line x1="402" y1="478" x2="622" y2="478" stroke-width="18"/>
+    <line x1="432" y1="530" x2="592" y2="530" stroke-width="18"/>
+  </g>
+  <text x="512" y="830" text-anchor="middle" font-family="Poppins, Helvetica, Arial, sans-serif" font-size="110" font-weight="700" fill="#FFFFFF">My <tspan fill="#F26522">Menu</tspan></text>
+</svg>
