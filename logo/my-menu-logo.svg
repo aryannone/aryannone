@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#111111"/>
+  <g stroke="#FFFFFF" stroke-width="22" stroke-linecap="round" fill="none">
+    <!-- radiating "seeds": the menu reaching customers -->
+    <line x1="512" y1="300" x2="512" y2="190"/>
+    <line x1="480" y1="306" x2="418" y2="214"/>
+    <line x1="544" y1="306" x2="606" y2="214"/>
+    <line x1="456" y1="326" x2="352" y2="268"/>
+    <line x1="568" y1="326" x2="672" y2="268"/>
+    <!-- cloche dome -->
+    <path d="M300 600 A212 212 0 0 1 724 600"/>
+    <!-- plate -->
+    <line x1="250" y1="640" x2="774" y2="640"/>
+    <!-- menu lines inside dome -->
+    <line x1="430" y1="520" x2="594" y2="520" stroke-width="16"/>
+    <line x1="460" y1="562" x2="564" y2="562" stroke-width="16"/>
+  </g>
+  <g fill="#FFFFFF">
+    <circle cx="512" cy="180" r="20"/>
+    <circle cx="412" cy="205" r="17"/>
+    <circle cx="612" cy="205" r="17"/>
+    <circle cx="342" cy="262" r="15"/>
+    <circle cx="682" cy="262" r="15"/>
+  </g>
+  <!-- brand orange core: the restaurant at the center -->
+  <circle cx="512" cy="358" r="30" fill="#F26522"/>
+  <text x="512" y="790" text-anchor="middle" font-family="Poppins, Helvetica, Arial, sans-serif" font-size="110" font-weight="700" fill="#FFFFFF">My <tspan fill="#F26522">Menu</tspan></text>
+</svg>
