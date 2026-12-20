@@ -1,80 +1,36 @@
-// GLSL for the showreel. Colours: night #150d14, plum #2a1424, magenta #e0218a,
-// burgundy #951545, bone #f1e9e4.
+// GLSL for the showreel. Ink #0e0e0e, bone #ece8e3, one magenta #e0218a.
 
-const noise = /* glsl */ `
-vec3 mod289(vec3 x){return x-floor(x*(1./289.))*289.;}
-vec2 mod289(vec2 x){return x-floor(x*(1./289.))*289.;}
-vec3 permute(vec3 x){return mod289(((x*34.)+1.)*x);}
-float snoise(vec2 v){
-  const vec4 C=vec4(.211324865405187,.366025403784439,-.577350269189626,.024390243902439);
-  vec2 i=floor(v+dot(v,C.yy)); vec2 x0=v-i+dot(i,C.xx);
-  vec2 i1=(x0.x>x0.y)?vec2(1.,0.):vec2(0.,1.);
-  vec4 x12=x0.xyxy+C.xxzz; x12.xy-=i1; i=mod289(i);
-  vec3 p=permute(permute(i.y+vec3(0.,i1.y,1.))+i.x+vec3(0.,i1.x,1.));
-  vec3 m=max(.5-vec3(dot(x0,x0),dot(x12.xy,x12.xy),dot(x12.zw,x12.zw)),0.); m=m*m; m=m*m;
-  vec3 x=2.*fract(p*C.www)-1.; vec3 h=abs(x)-.5; vec3 ox=floor(x+.5); vec3 a0=x-ox;
-  m*=1.79284291400159-.85373472095314*(a0*a0+h*h);
-  vec3 g; g.x=a0.x*x0.x+h.x*x0.y; g.yz=a0.yz*x12.xz+h.yz*x12.yw; return 130.*dot(m,g);
-}
-float fbm(vec2 p){float f=0.,a=.5;for(int i=0;i<4;i++){f+=a*snoise(p);p*=2.03;a*=.5;}return f;}
-`;
-
-// full-screen backdrop: plum night with a slow nebula that warms toward magenta near the end
-export const bg = {
+// the ground: a dot-matrix surface plot. Height comes from a few slow waves;
+// peaks shade from bone to magenta like a heatmap scale.
+export const field = {
   vertex: /* glsl */ `
-    varying vec2 vUv;
-    void main(){ vUv = position.xy * .5 + .5; gl_Position = vec4(position.xy, 1., 1.); }`,
-  fragment: /* glsl */ `
-    precision highp float;
-    varying vec2 vUv;
-    uniform float uTime, uProgress, uAspect;
-    uniform vec2 uMouse;
-    ${noise}
-    void main(){
-      vec2 p = vUv - .5; p.x *= uAspect;
-      float t = uTime * .025;
-      float n = fbm(p * 1.6 + vec2(t, -t * .6) + uProgress * 1.5);
-      float n2 = fbm(p * 3.2 - vec2(t * 1.3, t) + n);
-      vec3 night = vec3(.075, .043, .07);
-      vec3 plum = vec3(.17, .07, .14);
-      vec3 burg = vec3(.42, .06, .2);
-      vec3 col = mix(night, plum, smoothstep(-.4, .7, n));
-      float glow = smoothstep(.15, .9, n2) * (.35 + .5 * uProgress);
-      col = mix(col, burg, glow * .55);
-      // soft light that follows the pointer
-      vec2 m = uMouse * .5; m.x *= uAspect;
-      col += vec3(.5, .08, .27) * .08 * smoothstep(.9, 0., length(p - m));
-      col *= 1. - .55 * dot(p, p);            // vignette
-      col += (fract(sin(dot(vUv * 913., vec2(12.9898, 78.233))) * 43758.5453) - .5) / 255.; // dither
-      gl_FragColor = vec4(col, 1.);
-    }`,
-};
-
-// drifting points scattered along the camera path
-export const points = {
-  vertex: /* glsl */ `
-    attribute float aSeed;
-    uniform float uTime, uPixel, uVel;
-    varying float vAlpha; varying float vSeed;
+    uniform float uTime, uPixel, uAmp;
+    varying float vH; varying float vA;
+    float h(vec2 p, float t){
+      return .55 * sin(p.x * .23 + t * .35) * cos(p.y * .17 - t * .25)
+           + .30 * sin((p.x + p.y) * .11 + t * .18)
+           + .18 * sin(p.x * .57 - p.y * .41 + t * .5);
+    }
     void main(){
       vec3 p = position;
-      float t = uTime * (.15 + aSeed * .2);
-      p += vec3(sin(t + aSeed * 40.), cos(t * .8 + aSeed * 17.), sin(t * .6 + aSeed * 9.)) * .35;
+      float hv = h(p.xz, uTime);
+      p.y += hv * uAmp;
+      vH = clamp(hv * .48 + .5, 0., 1.);
       vec4 mv = modelViewMatrix * vec4(p, 1.);
       float d = -mv.z;
-      gl_PointSize = uPixel * (1. + aSeed * 2.2) * (1. + abs(uVel) * 1.5) * 9. / d;
-      vAlpha = smoothstep(42., 6., d) * smoothstep(.2, 1.6, d) * (.45 + .55 * sin(uTime * (1. + aSeed * 2.) + aSeed * 60.) * .5 + .3);
-      vSeed = aSeed;
+      gl_PointSize = clamp(uPixel * 36. / d, 1.2, 4. * uPixel);
+      vA = smoothstep(60., 14., d) * smoothstep(1.5, 4., d);
       gl_Position = projectionMatrix * mv;
     }`,
   fragment: /* glsl */ `
     precision highp float;
-    varying float vAlpha; varying float vSeed;
+    varying float vH; varying float vA;
     void main(){
       float d = length(gl_PointCoord - .5);
-      float a = smoothstep(.5, .0, d);
-      vec3 col = mix(vec3(.95, .91, .89), vec3(.88, .13, .54), step(.72, vSeed));
-      gl_FragColor = vec4(col, a * a * vAlpha);
+      if (d > .5) discard;
+      float hot = smoothstep(.7, .95, vH);
+      vec3 col = mix(vec3(.93, .91, .89), vec3(.88, .13, .54), hot);
+      gl_FragColor = vec4(col, vA * (.32 + .55 * vH * vH + .4 * hot));
     }`,
 };
 
@@ -144,28 +100,21 @@ export const image = {
       float line = smoothstep(.025, .0, abs(vUv.y - edge)) * step(uReveal, .999);
       col = mix(col, vec3(.88, .13, .54), line);
       // hairline rim
-      col = mix(col, vec3(.95, .91, .89), smoothstep(.012, .0, abs(d + .006)) * .35);
+      col = mix(col, vec3(.93, .91, .89), smoothstep(.012, .0, abs(d + .006)) * .18);
       gl_FragColor = vec4(col, a * uOpacity);
     }`,
 };
 
-// the magenta disc behind a cut-out portrait
+// the magenta disc behind a cut-out portrait: flat colour, grows from the centre
 export const disc = {
   vertex: /* glsl */ `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }`,
   fragment: /* glsl */ `
     precision highp float;
-    uniform float uTime, uGrow;
+    uniform float uGrow;
     varying vec2 vUv;
-    ${noise}
     void main(){
-      vec2 p = vUv - .5;
-      float r = length(p) * 2.;
-      float n = fbm(p * 2.2 + vec2(uTime * .05, -uTime * .04));
-      vec3 a = vec3(.88, .13, .54), b = vec3(.58, .08, .27);
-      vec3 col = mix(a, b, smoothstep(-.1, 1., r + n * .35));
-      col += vec3(1., .7, .85) * .18 * smoothstep(.5, 0., length(p - vec2(-.15, .2)));
-      float a1 = 1. - smoothstep(uGrow - .012, uGrow, r);
-      gl_FragColor = vec4(col, a1);
+      float r = length(vUv - .5) * 2.;
+      gl_FragColor = vec4(.878, .129, .541, 1. - smoothstep(uGrow - .006, uGrow, r));
     }`,
 };
 
@@ -204,7 +153,7 @@ export const token = {
       float d = mix(rbox(p, vec2(.5), .14), length(p) - .5, uRound);
       float a = 1. - smoothstep(-.008, 0., d);
       vec3 col = texture2D(uMap, (vUv - .5) * 1.04 + .5).rgb;
-      col = mix(col, vec3(.95, .91, .89), smoothstep(.03, .0, abs(d + .015)));
+      col = mix(col, vec3(.93, .91, .89), smoothstep(.03, .0, abs(d + .015)));
       gl_FragColor = vec4(col, a * uOpacity);
     }`,
 };

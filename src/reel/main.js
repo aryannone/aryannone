@@ -3,6 +3,7 @@ import Lenis from 'lenis';
 import { renderReel } from './view.js';
 import { resumeCSS } from '../resume.js';
 import { journal as JOURNAL } from '../content.js';
+import { createScene } from './scene.js';
 import './reel.css';
 
 document.head.appendChild(Object.assign(document.createElement('style'), { textContent: resumeCSS }));
@@ -66,10 +67,9 @@ let scene = null;
 const canvas = $('#gl');
 const tagSets = { hero: $$('[data-tags="hero"] li'), contact: $$('[data-tags="contact"] li') };
 
-async function boot() {
+function boot() {
   try {
-    const { createScene } = await import('./scene.js');
-    scene = await createScene(canvas, { reduced, phone });
+    scene = createScene(canvas, { reduced, phone });
     root.classList.add('gl');
   } catch (e) {
     console.warn('WebGL unavailable, showing the flat version.', e);
@@ -92,6 +92,7 @@ function tick(now) {
     jf = journalAt();
     scene.state.journal = jf;
     scene.frame(now);
+    if (root.classList.contains('intro')) root.style.setProperty('--ld', scene.progress().toFixed(3));
     for (const name of ['hero', 'contact']) {
       const pts = scene.project(name);
       const col = $(`.${name} .col`).getBoundingClientRect();
@@ -114,7 +115,12 @@ let jf = 0;
 // ---------- intro ----------
 async function intro() {
   const deepLink = location.hash && location.hash !== '#top';
-  if (!scene || reduced || deepLink) { root.classList.add('ready'); return; }
+  if (!scene || reduced || deepLink) {
+    // no intro: still give the photos a moment so they don't pop in
+    if (scene) await Promise.race([scene.ready, new Promise((r) => setTimeout(r, 3000))]);
+    root.classList.add('ready');
+    return;
+  }
   root.classList.add('intro');
   lenis.stop();
   const skip = () => scene.skipIntro();
@@ -200,11 +206,11 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !cv.hidden) close
 
 // ---------- start ----------
 addEventListener('resize', () => { measure(); scene?.resize(); Object.values(tagSets).flat().forEach((li) => { li._w = li._h = 0; }); });
-await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
+// start the logo animation straight away; photos, textures, fonts and shaders load behind it
 measure();
-await boot();
-measure();
+boot();
 requestAnimationFrame(tick);
+document.fonts.ready.then(measure);
 await intro();
 if (location.hash === '#resume') openCV();
 else if (location.hash && $(location.hash)) lenis.scrollTo($(location.hash), { immediate: true });

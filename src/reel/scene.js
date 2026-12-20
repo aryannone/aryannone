@@ -12,13 +12,13 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 
 // where each chapter lives in the world, in DOM order
 const STATIONS = [
-  { id: 'hero', at: [0, 0, 0], yaw: 0, dist: 7.4, lift: 0.25 },
-  { id: 'work0', at: [-6.5, 1.1, -17], yaw: 0.5, dist: 7.6, lift: 0.35 },
-  { id: 'work1', at: [6.5, -0.7, -32], yaw: -0.5, dist: 7.6, lift: 0.35 },
-  { id: 'work2', at: [-5.5, 0.8, -47], yaw: 0.45, dist: 7.6, lift: 0.35 },
-  { id: 'journal', at: [0, 0, -64], yaw: 0, dist: 13.5, lift: 2.0 },
-  { id: 'about', at: [6.5, 0.4, -80], yaw: -0.45, dist: 7.2, lift: 0.3 },
-  { id: 'contact', at: [0, 0, -96], yaw: 0, dist: 7.6, lift: 0.25 },
+  { id: 'hero', at: [0, 0, 0], yaw: 0, dist: 7.4, lift: 1.15 },
+  { id: 'work0', at: [-6.5, 1.1, -17], yaw: 0.5, dist: 7.6, lift: 1.25 },
+  { id: 'work1', at: [6.5, -0.7, -32], yaw: -0.5, dist: 7.6, lift: 1.25 },
+  { id: 'work2', at: [-5.5, 0.8, -47], yaw: 0.45, dist: 7.6, lift: 1.25 },
+  { id: 'journal', at: [0, 0, -64], yaw: 0, dist: 13.5, lift: 2.8 },
+  { id: 'about', at: [6.5, 0.4, -80], yaw: -0.45, dist: 7.2, lift: 1.15 },
+  { id: 'contact', at: [0, 0, -96], yaw: 0, dist: 7.6, lift: 1.15 },
 ];
 const MARK_AT = new THREE.Vector3(0, 0.1, 14);
 
@@ -58,9 +58,7 @@ function journalCard(j, img) {
   const c = document.createElement('canvas');
   c.width = W; c.height = H;
   const g = c.getContext('2d');
-  const grd = g.createLinearGradient(0, 0, W, H);
-  grd.addColorStop(0, '#2a1424'); grd.addColorStop(1, '#170c15');
-  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#18181a'; g.fillRect(0, 0, W, H);
   let y = 64;
   if (img) {
     const ih = 330, ia = img.width / img.height, ba = (W - 64) / ih;
@@ -79,7 +77,7 @@ function journalCard(j, img) {
     g.font = '800 170px Archivo';
     try { g.fontStretch = 'expanded'; } catch {}
     g.fillText(`${j.stat.n}${j.stat.suffix ?? ''}`, 40, 230);
-    g.fillStyle = '#c9b8c4'; g.font = '500 30px Inter';
+    g.fillStyle = '#9b9794'; g.font = '500 30px Inter';
     g.fillText(j.stat.label, 44, 282);
     y = 400;
   } else {
@@ -91,14 +89,14 @@ function journalCard(j, img) {
     g.restore();
     y = 330;
   }
-  g.fillStyle = '#f1e9e4';
+  g.fillStyle = '#ece8e3';
   g.font = '800 50px Archivo';
   try { g.fontStretch = 'expanded'; } catch {}
   y = wrap(g, j.title, 40, y, W - 80, 56);
   try { g.fontStretch = 'normal'; } catch {}
   g.fillStyle = '#e0218a'; g.font = '600 26px Inter';
   y = wrap(g, j.when, 40, y + 14, W - 80, 34);
-  g.fillStyle = '#c9b8c4'; g.font = '400 27px Inter';
+  g.fillStyle = '#b9b5b1'; g.font = '400 27px Inter';
   wrap(g, j.text, 40, y + 22, W - 80, 38, H - 40);
   return c;
 }
@@ -132,11 +130,11 @@ function markGeometry() {
   return { body: a, tri: b, triCenter: new THREE.Vector3(0, Y(54.7), 0) };
 }
 
-export async function createScene(canvas, { reduced = false, phone = false } = {}) {
+export function createScene(canvas, { reduced = false, phone = false } = {}) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !phone, alpha: false, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, phone ? 1.5 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor('#150d14');
+  renderer.setClearColor('#0e0e0e');
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
@@ -144,14 +142,6 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   const clock = { t: 0 };
   const timeScale = reduced ? 0.15 : 1;
 
-  // backdrop
-  const bgU = { uTime: { value: 0 }, uProgress: { value: 0 }, uAspect: { value: 1 }, uMouse: { value: new THREE.Vector2() } };
-  const bgMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(2, 2),
-    new THREE.ShaderMaterial({ vertexShader: S.bg.vertex, fragmentShader: S.bg.fragment, uniforms: bgU, depthWrite: false, depthTest: false }),
-  );
-  bgMesh.frustumCulled = false; bgMesh.renderOrder = -10;
-  scene.add(bgMesh);
 
   // camera path through every station
   const camPts = STATIONS.map(camFor);
@@ -159,25 +149,18 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   const camCurve = new THREE.CatmullRomCurve3(camPts, false, 'centripetal');
   const lookCurve = new THREE.CatmullRomCurve3(lookPts, false, 'centripetal');
 
-  // particles along the path
-  const N = phone ? 1400 : 3200;
-  const pos = new Float32Array(N * 3), seed = new Float32Array(N);
-  const v = new THREE.Vector3();
-  for (let i = 0; i < N; i++) {
-    const u = Math.random() * 1.08 - 0.04;
-    camCurve.getPoint(clamp(u, 0, 1), v);
-    if (u < 0) v.z += -u * 300; // a little beyond the hero, toward the intro mark
-    const r = 2.5 + Math.random() * 13, a = Math.random() * Math.PI * 2;
-    pos.set([v.x + Math.cos(a) * r, v.y + Math.sin(a) * r * 0.7, v.z + (Math.random() - 0.5) * 8], i * 3);
-    seed[i] = Math.random();
-  }
+  // the ground: a surface plot made of dots, slowly shifting, peaks shade to magenta
+  const step = phone ? 0.85 : 0.55;
+  const fx = [-28, 28], fz = [30, -112];
+  const cols = Math.floor((fx[1] - fx[0]) / step), rows = Math.floor((fz[0] - fz[1]) / step);
+  const pos = new Float32Array(cols * rows * 3);
+  let n = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) pos.set([fx[0] + c * step, -2.7, fz[0] - r * step], 3 * n++);
   const pGeo = new THREE.BufferGeometry();
   pGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  pGeo.setAttribute('aSeed', new THREE.BufferAttribute(seed, 1));
-  const pU = { uTime: { value: 0 }, uPixel: { value: 1 }, uVel: { value: 0 } };
+  const pU = { uTime: { value: 0 }, uPixel: { value: 1 }, uAmp: { value: 1 } };
   const pts = new THREE.Points(pGeo, new THREE.ShaderMaterial({
-    vertexShader: S.points.vertex, fragmentShader: S.points.fragment, uniforms: pU,
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    vertexShader: S.field.vertex, fragmentShader: S.field.fragment, uniforms: pU, transparent: true, depthWrite: false,
   }));
   pts.frustumCulled = false;
   scene.add(pts);
@@ -191,30 +174,30 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   const markTri = new THREE.Mesh(mg.tri, new THREE.ShaderMaterial({ vertexShader: S.mark.vertex, fragmentShader: S.mark.fragment, uniforms: triU }));
   markGroup.add(markBody, markTri);
   markGroup.position.copy(MARK_AT);
-  const flashRing = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color: '#f1e9e4', transparent: true, opacity: 0, depthWrite: false }));
+  const flashRing = new THREE.Mesh(new THREE.RingGeometry(0.96, 1, 96), new THREE.MeshBasicMaterial({ color: '#ece8e3', transparent: true, opacity: 0, depthWrite: false }));
   flashRing.position.copy(MARK_AT).add(mg.triCenter); flashRing.position.z += 0.4;
   markGroup.visible = false;
   scene.add(markGroup, flashRing);
 
   // ---------- portraits (hero and contact) ----------
-  const portraits = [];
-  async function makePortrait(url, imgW, imgH, at) {
+  const portraits = [null, null];
+  async function makePortrait(slot, url, imgW, imgH, at) {
     const g = new THREE.Group();
     g.position.set(...at);
     const R = 1.6;
-    const dU = { uTime: { value: 0 }, uGrow: { value: 0 } };
+    const dU = { uGrow: { value: 0 } };
     const dsc = new THREE.Mesh(new THREE.PlaneGeometry(2 * R, 2 * R), new THREE.ShaderMaterial({ vertexShader: S.disc.vertex, fragmentShader: S.disc.fragment, uniforms: dU, transparent: true, depthWrite: false }));
-    const ring = new THREE.Mesh(new THREE.RingGeometry(R + 0.09, R + 0.105, 128, 1, Math.PI / 2, 0), new THREE.MeshBasicMaterial({ color: '#f1e9e4', transparent: true, opacity: 0.8, side: THREE.DoubleSide }));
+    const ring = new THREE.Mesh(new THREE.RingGeometry(R + 0.09, R + 0.105, 128, 1, Math.PI / 2, 0), new THREE.MeshBasicMaterial({ color: '#ece8e3', transparent: true, opacity: 0.7, side: THREE.DoubleSide }));
     ring.position.z = -0.25;
     const H = 3.62, W = H * imgW / imgH, cy = -R + H / 2 + 0.02;
-    const tex = await loadTex(loader, url);
+    const tex = await track(loadTex(loader, url));
     const pU2 = { uMap: { value: tex }, uC: { value: new THREE.Vector2(0, -cy) }, uR: { value: R }, uReveal: { value: 0 }, uH: { value: H } };
     const ph = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.ShaderMaterial({ vertexShader: S.portrait.vertex, fragmentShader: S.portrait.fragment, uniforms: pU2, transparent: true }));
     ph.position.set(0, cy, 0.12);
     g.add(dsc, ring, ph);
     scene.add(g);
     const p = { g, dU, ring, pU: pU2, R, shown: false, t0: 0, ready: !!tex };
-    portraits.push(p);
+    portraits[slot] = p;
     return p;
   }
 
@@ -222,7 +205,7 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   const screens = [];
   async function makeScreen(url, imgW, imgH, st, link) {
     const H = 3.7, W = Math.min(5, H * imgW / imgH);
-    const tex = await loadTex(loader, url);
+    const tex = await track(loadTex(loader, url));
     const u = {
       uMap: { value: tex }, uSize: { value: new THREE.Vector2(W, H) }, uImage: { value: new THREE.Vector2(imgW, imgH) },
       uRadius: { value: 0.14 }, uReveal: { value: 0 }, uVel: { value: 0 }, uOpacity: { value: 1 },
@@ -232,12 +215,8 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     m.position.set(...st.at);
     m.rotation.y = st.yaw;
     m.userData = { link, u, hoverT: 0 };
-    // a thin magenta frame floating behind, for depth
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.02, H * 1.02), new THREE.MeshBasicMaterial({ color: '#951545', transparent: true, opacity: 0, depthWrite: false }));
-    back.position.set(-0.35, -0.3, -0.6);
-    m.add(back);
     scene.add(m);
-    const s = { m, u, back, idx: STATIONS.indexOf(st), shown: false, t0: 0, ready: !!tex };
+    const s = { m, u, idx: STATIONS.indexOf(st), shown: false, t0: 0, ready: !!tex };
     screens.push(s);
     return s;
   }
@@ -259,17 +238,20 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   const RR = 3.9, JN = JOURNAL.length;
   const ringCards = [];
 
-  // build everything (textures load in parallel)
-  const [hero, , , , , , mbTex, mlaTex, pvCanvas] = await Promise.all([
-    makePortrait('/img/aryan-hero.webp', 895, 1100, STATIONS[0].at),
-    makePortrait('/img/aryan-contact.webp', 750, 1100, STATIONS[6].at),
+  // everything loads while the logo animation plays; the camera waits for it
+  let loaded = 0, total = 0;
+  function track(pr) { total++; return Promise.resolve(pr).then((v) => { loaded++; return v; }); }
+  async function load() {
+  const [, , , , , , mbTex, mlaTex, pvCanvas] = await Promise.all([
+    makePortrait(0, '/img/aryan-hero.webp', 895, 1100, STATIONS[0].at),
+    makePortrait(1, '/img/aryan-contact.webp', 750, 1100, STATIONS[6].at),
     makeScreen('/img/pv-home.jpg', 1200, 990, STATIONS[1], 'https://portfolio-verse-tau.vercel.app'),
     makeScreen('/img/mla-card.jpg', 1000, 798, STATIONS[2], 'https://mylibraryapp.in'),
     makeScreen('/img/ipl-home.jpg', 900, 949, STATIONS[3], 'https://ipl-auction-showdown.vercel.app'),
     makeScreen('/img/aryan-about.jpg', 920, 1060, STATIONS[5], null),
-    loadTex(loader, '/img/mentorbros-logo.jpg'),
-    loadTex(loader, '/img/mla-logo.jpg'),
-    svgToCanvas(PV_MARK, 256, '#f1e9e4', '#12141a'),
+    track(loadTex(loader, '/img/mentorbros-logo.jpg')),
+    track(loadTex(loader, '/img/mla-logo.jpg')),
+    track(svgToCanvas(PV_MARK, 256, '#ece8e3', '#0e0e0e')),
   ]);
   // footer order on the old site: mla, pv, mentorbros
   await makeToken(mlaTex, 0);
@@ -277,8 +259,8 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   await makeToken(mbTex, 1);
   screens.find((s) => s.idx === 5).u.uRadius.value = 0.22;
 
-  try { await document.fonts.ready; } catch {}
-  const jImgs = await Promise.all(JOURNAL.map((j) => (j.photo ? new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = j.photo; }) : null)));
+  try { await track(document.fonts.ready); } catch {}
+  const jImgs = await Promise.all(JOURNAL.map((j) => (j.photo ? track(new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = j.photo; })) : null)));
   JOURNAL.forEach((j, i) => {
     const tex = canvasTex(journalCard(j, jImgs[i]));
     const u = {
@@ -293,6 +275,12 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     ring.add(m);
     ringCards.push({ m, u });
   });
+  // upload every texture and compile every shader now, so nothing stutters later
+  scene.traverse((o) => { const t = o.material?.uniforms?.uMap?.value; if (t) renderer.initTexture(t); });
+  renderer.compile(scene, camera);
+  }
+  let assetsReady = false;
+  const ready = load().catch((e) => console.warn('Some assets failed to load', e)).then(() => { assetsReady = true; });
 
   // ---------- state ----------
   const state = {
@@ -322,8 +310,7 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     camCurve.points = STATIONS.map((st) => camFor(st, k));
     camCurve.updateArcLengths?.();
     applyOffset();
-    bgU.uAspect.value = w / h;
-    pU.uPixel.value = renderer.getPixelRatio() * (phone ? 1.4 : 1);
+    pU.uPixel.value = renderer.getPixelRatio();
   }
   function applyOffset(scale = 1) {
     const w = state.w, h = state.h;
@@ -359,10 +346,11 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     applyOffset(0);
     return new Promise((res) => { introDone = res; });
   }
-  function skipIntro() { if (state.intro) introT = 99; }
+  function skipIntro() { if (state.intro) introT = Math.max(introT, assetsReady ? 99 : 1.75); }
 
   function stepIntro(dt) {
     introT += dt;
+    if (!assetsReady && introT > 1.75) introT = 1.75; // hold before the dive until everything is loaded
     const t = introT;
     // mark drops with a small bounce, then the triangle drops in
     const d1 = clamp(t / 0.85, 0, 1);
@@ -376,7 +364,7 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     const fr = clamp((t - 1.25) / 0.6, 0, 1);
     flashRing.material.opacity = fr > 0 && fr < 1 ? (1 - fr) * 0.9 : 0;
     flashRing.scale.setScalar(0.3 + easeOut(fr) * 2.4);
-    markGroup.rotation.y = Math.sin(t * 0.9) * 0.28 * (1 - clamp((t - 1.6) / 0.6, 0, 1));
+    markGroup.rotation.y = Math.sin(clock.t * 0.9) * 0.28 * (1 - clamp((t - 1.6) / 0.6, 0, 1));
     // camera: hold, then dive into the white triangle
     const start = new THREE.Vector3(0, 0.4, MARK_AT.z + 11);
     const end = MARK_AT.clone().add(mg.triCenter); end.z += 0.32;
@@ -402,11 +390,9 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     last = now;
     clock.t += dt * timeScale;
     const T = clock.t;
-    bgU.uTime.value = T; pU.uTime.value = T; markU.uTime.value = T;
-    bgU.uMouse.value.lerp(state.mouse, 0.05);
+    pU.uTime.value = T; markU.uTime.value = T;
     const nf = clamp(state.f / (STATIONS.length - 1), 0, 1);
-    bgU.uProgress.value = nf;
-    pU.uVel.value = lerp(pU.uVel.value, clamp(state.vel, -1, 1), 0.1);
+    pU.uAmp.value = lerp(pU.uAmp.value, 1.25 + Math.min(1, Math.abs(state.vel)) * 1.1, 0.06);
 
     if (state.intro) stepIntro(dt);
     else {
@@ -428,18 +414,17 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
       s.u.uTime.value = T;
       const h = hovered === s.m ? 1 : 0;
       s.u.uHover.value = lerp(s.u.uHover.value, h, 0.08);
-      s.back.material.opacity = 0.55 * s.u.uReveal.value;
       s.m.position.y = STATIONS[s.idx].at[1] + Math.sin(T * 0.6 + s.idx) * 0.08;
     }
 
     // portraits: disc grows, ring draws, photo rises
     portraits.forEach((p, i) => {
+      if (!p) return;
       const idx = i === 0 ? 0 : 6;
       const near = Math.abs(state.f - idx) < 0.75;
       if (near && !p.shown && !state.intro) { p.shown = true; p.t0 = T; }
       const e = p.shown ? T - p.t0 : 0;
       const rs = reduced ? 99 : 1;
-      p.dU.uTime.value = T;
       p.dU.uGrow.value = p.shown ? easeOut(clamp(e * rs / 0.7, 0, 1)) : 0;
       const th = p.shown ? easeInOut(clamp((e * rs - 0.1) / 0.9, 0, 1)) * Math.PI * 2 : 0;
       if (Math.abs(th - (p.ring.userData.th || 0)) > 0.001) {
@@ -453,7 +438,7 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
     });
 
     // tokens orbit the hero portrait on a tilted ellipse, passing behind and in front
-    const tShow = portraits[0].shown ? clamp((T - portraits[0].t0 - 1.2) / 0.8, 0, 1) : 0;
+    const tShow = portraits[0]?.shown ? clamp((T - portraits[0].t0 - 1.2) / 0.8, 0, 1) : 0;
     tokens.forEach((tk, i) => {
       const a = T * 0.32 + (i / tokens.length) * Math.PI * 2;
       tokenTmp.set(Math.cos(a) * 2.75, Math.sin(a) * 0.55 - 0.15 + Math.sin(a * 2) * 0.12, Math.sin(a) * 1.4);
@@ -480,7 +465,7 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   const pv = new THREE.Vector3();
   function project(name) {
     const at = STATIONS[name === 'hero' ? 0 : 6].at;
-    const p = portraits[name === 'hero' ? 0 : 1];
+    const p = portraits[name === 'hero' ? 0 : 1] || { shown: false };
     const camDist = camera.position.distanceTo(new THREE.Vector3(...at));
     return anchors[name].map(([x, y]) => {
       pv.set(at[0] + x, at[1] + y + Math.sin(clock.t * 0.8 + x) * 0.06, at[2] + 0.4).project(camera);
@@ -489,5 +474,5 @@ export async function createScene(canvas, { reduced = false, phone = false } = {
   }
 
   resize();
-  return { renderer, camera, state, frame, resize, pointer, playIntro, skipIntro, project, stations: STATIONS, hero };
+  return { renderer, camera, state, frame, resize, pointer, playIntro, skipIntro, project, stations: STATIONS, ready, progress: () => (total ? loaded / total : 0) };
 }
