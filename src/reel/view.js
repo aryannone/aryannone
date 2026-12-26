@@ -5,7 +5,7 @@ import { resumeHTML } from '../resume.js';
 export const esc = (s = '') =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export const LOGO = `<svg class="logo-a" viewBox="-6 -6 112 128" aria-hidden="true"><path d="M50 4 L94 112 L50 84 L6 112 Z" fill="#e0218a" stroke="#ece8e3" stroke-width="5" stroke-linejoin="round"/><path d="M50 42 L60.5 61 L39.5 61 Z" fill="#fff"/></svg>`;
+export const LOGO = `<svg class="logo-a" viewBox="-6 -6 112 128" aria-hidden="true"><path d="M50 4 L94 112 L50 84 L6 112 Z" fill="#e0218a" stroke="#0e0e0e" stroke-width="5" stroke-linejoin="round"/><path d="M50 42 L60.5 61 L39.5 61 Z" fill="#fff"/></svg>`;
 
 const ARROW = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
 
@@ -53,7 +53,6 @@ const about = `
     <div class="col">
       <h2 id="about-h" class="h-l">${esc(C.about.title)}</h2>
       ${C.about.paragraphs.map((p) => `<p class="body">${esc(p)}</p>`).join('')}
-      <img class="fb fb-photo" src="${C.about.photo}" alt="${esc(C.about.photoAlt)}" width="920" height="1060" loading="lazy">
       <h3 class="h-s">Education</h3>
       <ul class="edu">
         ${C.education.map((e) => `<li><b>${esc(e.school)}</b><span>${esc(e.detail)}</span><time>${esc(e.years)}</time></li>`).join('')}
@@ -79,7 +78,6 @@ const contact = `
       </div>
       <p class="mail">${esc(P.email)}</p>
       <ul class="socials">${P.socials.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}${ARROW}</a></li>`).join('')}</ul>
-      <img class="fb fb-photo" src="${C.contactPhoto.src}" alt="${esc(C.contactPhoto.alt)}" width="750" height="1100" loading="lazy">
       <p class="closing">${esc(C.closing)}</p>
     </div>
   </section>`;
@@ -91,7 +89,6 @@ export function renderReel() {
   <a class="skip" href="#work">Skip to work</a>
   <canvas id="gl" aria-hidden="true"></canvas>
   <div class="ld" aria-hidden="true"><i></i></div>
-  <div class="intro-flash" aria-hidden="true"></div>
 
   <header class="bar">
     <a class="brand" href="#top" aria-label="aryannone, back to top">${LOGO}<span>aryannone</span></a>
@@ -116,7 +113,6 @@ export function renderReel() {
           <a class="btn btn-solid" href="#work">See my work</a>
           <a class="btn" href="mailto:${esc(P.email)}">Email me</a>
         </div>
-        <img class="fb fb-photo" src="${P.photo}" alt="${esc(P.photoAlt)}" width="895" height="1100">
       </div>
       <div class="built">
         <p>Things I’ve built so far</p>

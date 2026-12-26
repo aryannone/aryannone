@@ -130,8 +130,7 @@ async function intro() {
   addEventListener('touchstart', skip, { once: true, passive: true });
   await scene.playIntro();
   root.classList.remove('intro');
-  root.classList.add('flash', 'ready');
-  requestAnimationFrame(() => setTimeout(() => root.classList.remove('flash'), 60));
+  root.classList.add('ready');
   lenis.start();
 }
 
